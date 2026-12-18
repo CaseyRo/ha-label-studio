@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- New look, in the style of iOS: on a phone the label stays in view while you edit, with Print and a copies stepper at the bottom; the settings sit in tabs (Text, Image, Date, Layout); templates show as label thumbnails; dialogs open as sheets from the bottom; dark mode follows the system.
+- Home Assistant hints (templates, MQTT buttons) only show inside Home Assistant; `/api/status` reports `home_assistant`.
+
 ## 1.2.0
 
 - Print a list: one label per row of a CSV or vCard file (a Contacts group export), with `{Column}` placeholders, a preview of every label and one print run in row order. Nothing prints while a row cannot be drawn.

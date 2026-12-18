@@ -156,6 +156,8 @@ def status():
         mqtt=bridge is not None,
         mqtt_connected=bool(bridge and bridge.connected),
         print_server=network_printer.status,
+        # The page shows its Home Assistant hints (templates, MQTT buttons) only inside Home Assistant.
+        home_assistant=ha.supervisor_token() is not None,
     )
 
 
