@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#003082" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#001a45" media="(prefers-color-scheme: dark)">
 <title>Label Studio</title>
 <script>
 // Adopt Home Assistant's theme. Inside ingress the page is an iframe on Home Assistant's own
@@ -59,274 +59,295 @@ if (readHomeAssistantTheme()) {
 }
 </script>
 <style>
-@font-face{font-family:Roboto;font-weight:400;font-display:swap;src:url("webfont/roboto-400") format("truetype")}
-@font-face{font-family:Roboto;font-weight:500;font-display:swap;src:url("webfont/roboto-500") format("truetype")}
-@font-face{font-family:Roboto;font-weight:700;font-display:swap;src:url("webfont/roboto-700") format("truetype")}
+/* The interface face, bundled with the app (fonts/OFL-hanken-grotesk.txt): one variable font in two subsets. */
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:400 800;font-display:swap;src:url("webfont/hanken-latin") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:400 800;font-display:swap;src:url("webfont/hanken-latin-ext") format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
-/* iOS-like system colours; inside Home Assistant its primary colour and dark mode carry over. */
+/* Dutch signage: NS blue carries the band and selection, NS yellow only the one action and the sign's edge.
+   Inside Home Assistant the palette stays; only light or dark follows the theme. */
 :root{
-  --bg:#f2f2f7;--group:#fff;--raised:#fff;--seg-on:#fff;--text:#000;--text-2:#6c6c70;
-  --separator:rgba(60,60,67,.2);--fill:rgba(118,118,128,.12);--fill-2:rgba(118,118,128,.07);
-  --stage:#e5e5ea;--bar:rgba(249,249,251,.84);--accent:var(--primary-color,#0071e3);--on-accent:#fff;
-  --destructive:#e5352b;--lift:0 1px 2px rgba(0,0,0,.08),0 6px 20px rgba(0,0,0,.1);
-  --radius:12px;--nav:52px;
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --ground:#e6e9ef;--panel:#fff;--ink:#141414;--ink-2:#4a5163;--line:#c3c9d4;--line-2:#dde1e8;
+  --blue:#003082;--on-blue:#fff;--band:#003082;--yellow:#ffc917;--on-yellow:#003082;
+  --sel:#003082;--on-sel:#fff;--hover:#eef1f6;--accent-ink:#003082;--placeholder:#5f6778;--danger:#c8102e;--label-edge:#c3c9d4;
+  --focus:#003082;--shadow:0 1px 2px rgba(0,22,64,.08),0 8px 24px rgba(0,22,64,.1);
+  --font:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   color-scheme:light;
 }
 :root.dark{
-  --bg:#000;--group:#1c1c1e;--raised:#2c2c2e;--seg-on:#636366;--text:#fff;--text-2:#98989f;
-  --separator:rgba(84,84,88,.6);--fill:rgba(118,118,128,.24);--fill-2:rgba(118,118,128,.14);
-  --stage:#1c1c1e;--bar:rgba(20,20,22,.84);--accent:var(--primary-color,#0a84ff);
-  --lift:0 6px 20px rgba(0,0,0,.6);color-scheme:dark;
+  --ground:#00112e;--panel:#0b2552;--ink:#fff;--ink-2:#b8c3d9;--line:#2a4373;--line-2:#1c3563;
+  --band:#001a45;--sel:#e6e9ef;--on-sel:#003082;--hover:#13306a;--label-edge:#0b2552;--focus:#ffc917;--accent-ink:#ffc917;--placeholder:#9aa8c4;
+  --shadow:0 8px 24px rgba(0,0,0,.45);color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){
   :root:not(.themed){
-    --bg:#000;--group:#1c1c1e;--raised:#2c2c2e;--seg-on:#636366;--text:#fff;--text-2:#98989f;
-    --separator:rgba(84,84,88,.6);--fill:rgba(118,118,128,.24);--fill-2:rgba(118,118,128,.14);
-    --stage:#1c1c1e;--bar:rgba(20,20,22,.84);--accent:#0a84ff;--lift:0 6px 20px rgba(0,0,0,.6);color-scheme:dark;
+    --ground:#00112e;--panel:#0b2552;--ink:#fff;--ink-2:#b8c3d9;--line:#2a4373;--line-2:#1c3563;
+    --band:#001a45;--sel:#e6e9ef;--on-sel:#003082;--hover:#13306a;--label-edge:#0b2552;--focus:#ffc917;--accent-ink:#ffc917;--placeholder:#9aa8c4;
+    --shadow:0 8px 24px rgba(0,0,0,.45);color-scheme:dark;
   }
 }
-:root{--accent-soft:color-mix(in srgb,var(--accent) 15%,transparent)}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%;background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.4 var(--font);
-  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overscroll-behavior-y:none}
+html{-webkit-text-size-adjust:100%;background:var(--ground)}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 16px/1.45 var(--font);caret-color:var(--accent-ink);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overscroll-behavior-y:none;scrollbar-color:var(--line) transparent}
+::selection{background:var(--yellow);color:var(--on-yellow)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+a{color:var(--accent-ink);text-underline-offset:3px}
 .mdi{font-family:mdi;font-style:normal;font-weight:normal;line-height:1;display:inline-block}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+output,.num{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
-/* Navigation bar */
-.nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;height:calc(var(--nav) + env(safe-area-inset-top));
-  padding:env(safe-area-inset-top) max(8px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));
-  background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
-  border-bottom:.5px solid var(--separator)}
-.nav .brand{width:26px;height:26px;flex:none;margin-right:8px;fill:var(--accent)}
-.nav .title{flex:1;font-size:17px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nav-button{height:44px;min-width:44px;padding:0 10px;border:0;border-radius:22px;background:none;color:var(--accent);
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-size:16px;font-weight:500}
-.nav-button .mdi{font-size:23px}
-.nav-button:hover{background:var(--fill-2)}
-.nav-button .text{display:none}
-/* On narrow screens Home Assistant puts its own header with the app name above the page. */
-@media (max-width:870px){:root.framed .nav .title,:root.framed .nav .brand{visibility:hidden}}
+/* The band */
+.band{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:2px;height:calc(56px + env(safe-area-inset-top));
+  padding:env(safe-area-inset-top) max(6px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));background:var(--band);color:var(--on-blue)}
+.band .brand{width:26px;height:26px;flex:none;margin-right:10px;fill:currentColor}
+.band .title{flex:1;font-size:19px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band-button{height:44px;min-width:44px;padding:0 10px;border:0;border-radius:10px;background:none;color:inherit;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:16px;font-weight:600}
+.band-button .mdi{font-size:24px}
+.band-button:hover{background:rgba(255,255,255,.12)}
+.band-button:focus-visible{outline-color:var(--yellow)}
+.band-button .text{display:none}
+@media (max-width:870px){:root.framed .band .title,:root.framed .band .brand{visibility:hidden}}
 
-/* Layout: on a phone the label stays in view above the controls and Print sits at the bottom;
-   from 900px the label is a canvas on the left and the controls a panel on the right. */
-.page{max-width:1240px;margin:0 auto;padding:0 16px calc(92px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:22px}
+/* Layout: on a phone the sign stays in view above the controls and Print sits at the bottom;
+   from 900px the sign and templates are on the left and the controls in a panel on the right. */
+.page{max-width:1200px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:24px}
 .canvas{display:contents}
-.stage-wrap{position:sticky;top:calc(var(--nav) + env(safe-area-inset-top));z-index:4;margin:0 -16px;padding:12px 16px 8px;background:var(--bg)}
-.stage-wrap::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
-.stage{position:relative;display:grid;place-items:center;min-height:150px;padding:18px 18px 60px;background:var(--stage);border-radius:18px}
-.stage img{display:block;max-width:100%;max-height:min(22vh,170px);background:#fff;border-radius:5px;box-shadow:var(--lift)}
-.stage img:not([src]){width:72%;aspect-ratio:3/1}
-.size-pill{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 24px);display:flex;align-items:center;
-  height:36px;padding:0 10px 0 12px;border-radius:18px;background:var(--raised);box-shadow:0 1px 2px rgba(0,0,0,.1);cursor:pointer}
-.size-pill select{appearance:none;-webkit-appearance:none;border:0;background:none;font-size:16px;font-weight:500;color:var(--text);
-  padding:0 22px 0 0;max-width:100%;text-overflow:ellipsis;cursor:pointer;outline:none}
-.size-pill::after{content:"\F0140";font-family:mdi;font-size:20px;color:var(--text-2);margin-left:-20px;pointer-events:none}
-.size-pill:focus-within{box-shadow:0 0 0 2px var(--accent)}
-.preview-error{color:var(--destructive);font-size:13px;text-align:center;margin:6px 0 0;min-height:0}
+.stage-wrap{position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:4;margin:0 -16px;padding:14px 16px 10px;background:var(--ground)}
+.sign{position:relative;background:var(--panel);border:3px solid var(--yellow);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.label-frame{position:relative;display:grid;place-items:center;padding:16px 16px 14px}
+.label-frame img{display:block;max-width:100%;max-height:min(20vh,170px);background:#fff;border-radius:4px;box-shadow:0 0 0 1px var(--label-edge),0 2px 6px rgba(0,22,64,.12);transition:opacity .15s}
+.label-box{position:relative;display:block;max-width:100%;border-radius:4px;background:#fff}
+.sign.loading img{opacity:.55}
+.empty-hint{position:absolute;inset:0;display:none;place-items:center;border-radius:4px;background:#fff;color:#4a5163;font-size:16px;font-weight:600;pointer-events:none}
+.sign.is-empty .empty-hint{display:grid}
+.roll{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-top:1px solid var(--line-2);cursor:pointer}
+.roll:hover{background:var(--hover)}
+.roll .roll-name{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roll .roll-name small{font-size:inherit;font-weight:500;color:var(--ink-2);margin-left:6px}
+.roll .change{display:inline-flex;align-items:center;gap:2px;color:var(--accent-ink);font-weight:700}
+.roll .change .mdi{font-size:20px}
+.roll select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.roll:focus-within{box-shadow:inset 0 0 0 3px var(--focus)}
+.preview-error{color:var(--danger);font-size:14px;font-weight:600;margin:8px 2px 0}
 .preview-error:empty{display:none}
 
-/* Print bar: fixed at the bottom on a phone, under the label on a wide screen */
+/* Print bar: fixed at the bottom on a phone, under the sign on a wide screen */
 .printbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:10px;
   padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
-  background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--separator)}
-.stepper-label{font-size:15px;color:var(--text-2)}
-.stepper{display:inline-flex;align-items:center;height:44px;border-radius:12px;background:var(--fill);flex:none}
-.stepper button{width:44px;height:44px;border:0;background:none;color:var(--text);font-size:20px;cursor:pointer;display:grid;place-items:center;border-radius:12px}
-.stepper button:hover{background:var(--fill-2)}
-.stepper input{width:34px;border:0;background:none;text-align:center;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;outline:none;-moz-appearance:textfield;padding:0}
+  background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,22,64,.06)}
+.stepper-label{color:var(--ink-2);font-weight:600}
+.stepper{display:inline-flex;align-items:center;gap:4px;flex:none}
+.stepper button{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer;display:grid;place-items:center}
+.stepper button:hover{background:var(--hover)}
+.stepper input{width:44px;height:44px;border:0;border-radius:10px;background:var(--blue);color:#fff;text-align:center;font-size:19px;font-weight:800;
+  font-variant-numeric:tabular-nums;outline:none;-moz-appearance:textfield;padding:0}
+.stepper input:focus-visible{box-shadow:0 0 0 3px var(--yellow)}
 .stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.print-button{flex:1;min-width:0;height:50px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font-size:17px;font-weight:600;
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .12s,filter .15s}
-.print-button .mdi{font-size:22px}
-.print-button:hover{filter:brightness(1.08)}
+.print-button{flex:1;min-width:0;height:52px;border:0;border-radius:12px;background:var(--yellow);color:var(--on-yellow);font-size:18px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:transform .12s,filter .15s}
+.print-button .mdi{font-size:23px}
+.print-button:hover{filter:brightness(1.04) saturate(1.05)}
 .print-button:active{transform:scale(.98)}
-.print-button:disabled{opacity:.6;cursor:default;transform:none}
+.print-button:disabled{cursor:default;transform:none;filter:saturate(.6)}
+.print-button.done{background:var(--blue);color:#fff}
 
-/* Group headers and notes, like an iOS grouped list */
-.group-title{display:flex;align-items:baseline;justify-content:space-between;margin:0 16px 7px;font-size:13px;font-weight:400;
-  text-transform:uppercase;letter-spacing:.02em;color:var(--text-2)}
-.note{font-size:13px;color:var(--text-2);margin:7px 16px 0;line-height:1.45}
+/* Headings */
+.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.note{font-size:15px;color:var(--ink-2);margin:10px 2px 0}
 
-/* Saved templates: a strip of label thumbnails */
-.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:16px;margin:0 -16px;padding:8px 16px 4px;scrollbar-width:none}
+/* Templates: small sign panels, the pictogram tile beside the word */
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:16px;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
-.tcard{flex:none;width:132px;position:relative;scroll-snap-align:start}
-.tcard>button.open{display:block;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;color:var(--text)}
-.tcard .thumb{display:grid;place-items:center;height:78px;padding:10px;border-radius:14px;background:var(--group);box-shadow:0 0 0 .5px var(--separator);transition:transform .15s}
-.tcard button.open:hover .thumb{transform:translateY(-2px)}
-.tcard button.open:active .thumb{transform:scale(.97)}
-.tcard .thumb img{display:block;max-width:100%;max-height:100%;background:#fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
-.tcard .name{display:block;margin-top:7px;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tcard.add .thumb{background:none;box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--text-2) 45%,transparent);color:var(--accent);font-size:28px}
-.tcard.add .name{color:var(--accent)}
-.tcard .delete{position:absolute;top:-7px;right:-7px;width:28px;height:28px;border:0;border-radius:50%;background:var(--raised);color:var(--text-2);
-  box-shadow:0 1px 4px rgba(0,0,0,.2);font-family:mdi;font-size:16px;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .15s}
-.tcard .delete::before{content:"";position:absolute;inset:-8px}
-.tcard:hover .delete,.tcard .delete:focus-visible{opacity:1}
-@media (hover:none){.tcard .delete{opacity:1}}
+.chip{position:relative;flex:none;scroll-snap-align:start}
+.chip>.open{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);
+  color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap;transition:border-color .15s}
+.chip>.open:hover{border-color:var(--accent-ink)}
+.tile{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:8px;background:var(--blue);color:#fff;font-size:24px;font-weight:800;line-height:1}
+.tile.text{font-size:20px}
+.chip.add>.open{border-style:dashed;color:var(--accent-ink)}
+.chip.add .tile{background:none;border:2px solid currentColor;color:inherit}
+.chip .delete{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--ink-2);
+  font-family:mdi;font-size:15px;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .15s}
+.chip .delete::before{content:"";position:absolute;inset:-8px}
+.chip:hover .delete,.chip .delete:focus-visible{opacity:1}
+.chip .delete:hover{color:var(--danger);border-color:var(--danger)}
+@media (hover:none){.chip .delete{opacity:1}}
 
-/* Inspector: tabs and grouped rows */
-.inspector{display:flex;flex-direction:column;gap:22px;min-width:0}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:2px;border-radius:10px;background:var(--fill)}
-.tabs button{height:34px;border:0;border-radius:8px;background:none;color:var(--text);font-size:14px;font-weight:500;cursor:pointer;transition:background .15s}
-.tabs button[aria-selected=true]{background:var(--seg-on);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
-.panel-stack{display:flex;flex-direction:column;gap:22px}
-.group{background:var(--group);border-radius:var(--radius);overflow:hidden}
-.row{position:relative;display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 16px}
-.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--separator)}
-.row .key{flex:none;white-space:nowrap}
-.row .spacer{flex:1}
-.select-row{cursor:pointer}
-.select-row select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--text-2);font-size:16px;
-  text-align:right;text-align-last:right;padding:8px 22px 8px 0;cursor:pointer;outline:none;text-overflow:ellipsis}
-.select-row::after{content:"\F0140";font-family:mdi;position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--text-2);pointer-events:none}
-.select-row:focus-within select{color:var(--accent)}
-.select-row select option{background:var(--group);color:var(--text)}
-.row input[type=date]{flex:1;min-width:0;border:0;background:none;color:var(--text-2);font-size:16px;text-align:right;outline:none}
-:root.dark .row input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1)}
-.slider-row{flex-wrap:wrap;row-gap:2px;padding:10px 16px 8px}
-.slider-row .key{flex:1}
-.slider-row output{color:var(--text-2);font-variant-numeric:tabular-nums}
-.slider-row input{flex-basis:100%;width:100%;height:30px;margin:0;accent-color:var(--accent);cursor:pointer}
-.text-input{display:block;width:100%;border:0;background:none;outline:none;color:var(--text)}
-textarea.text-input{min-height:116px;padding:14px 16px;font-size:17px;line-height:1.4;resize:vertical}
-input.text-input{min-height:48px;padding:12px 16px;font-size:16px}
-.text-input::placeholder{color:var(--text-2);opacity:.75}
-.group:focus-within:has(.text-input:focus){box-shadow:0 0 0 2px var(--accent)}
+/* Controls panel */
+.inspector{display:flex;flex-direction:column;gap:16px;min-width:0}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.tabs button{height:48px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;color:var(--ink-2);font-size:16px;font-weight:600;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:800;border-bottom-color:var(--accent-ink)}
+.panel-stack{display:flex;flex-direction:column;gap:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.rows{padding:4px 0}
+.row{position:relative;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px}
+.row+.row{border-top:1px solid var(--line-2)}
+.row .key{flex:none;width:96px;color:var(--ink-2);font-weight:600}
+.control{position:relative;flex:1;min-width:0}
+.control select,.control input[type=date]{width:100%;height:44px;padding:0 40px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);
+  color:var(--ink);font-size:16px;font-weight:600;appearance:none;-webkit-appearance:none;cursor:pointer;outline:none;text-overflow:ellipsis}
+.control input[type=date]{padding-right:12px}
+:root.dark .control input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1)}
+.control.select::after{content:"\F0140";font-family:mdi;position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--accent-ink);pointer-events:none}
+.control select:hover,.control input:hover{border-color:var(--ink-2)}
+.control select:focus-visible,.control input:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.control select option{background:var(--panel);color:var(--ink)}
+.slider-row{flex-wrap:wrap;row-gap:4px}
+.slider-row .key{flex:1;width:auto}
+.slider-row output{font-weight:700}
+.slider-row input{flex-basis:100%;width:100%;height:32px;margin:0;accent-color:var(--accent-ink);cursor:pointer}
+textarea.field-text,input.field-text{display:block;width:100%;border:0;border-radius:12px;background:none;outline:none;color:var(--ink)}
+textarea.field-text{min-height:112px;padding:14px 16px;font-size:18px;font-weight:600;line-height:1.4;resize:vertical}
+input.field-text{height:56px;padding:0 16px;font-size:16px}
+.field-text::placeholder{color:var(--placeholder);font-weight:500}
+.box:has(.field-text:focus-visible){outline:3px solid var(--focus);outline-offset:1px}
+.field-text:focus-visible{outline:none}
 
 /* Segmented controls */
-.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:2px;border-radius:10px;background:var(--fill);flex:none}
-.seg button{height:34px;min-width:44px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--text);font-size:14px;font-weight:500;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap;transition:background .15s}
-.seg button .mdi{font-size:19px}
-.seg button.active{background:var(--seg-on);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
-.seg.wide{display:grid;width:100%}
-.seg-row{padding:8px}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{height:44px;min-width:44px;padding:0 12px;border:0;border-left:1px solid var(--line);background:none;color:var(--ink);font-size:16px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap}
+.seg button:first-child{border-left:0}
+.seg button .mdi{font-size:21px}
+.seg button:hover{background:var(--hover)}
+.seg button.active{background:var(--sel);color:var(--on-sel);font-weight:800}
+.seg button:focus-visible{outline-offset:-3px}
+.seg-box{padding:10px}
+.seg-box .seg{display:grid;width:100%}
 
 /* Home Assistant template help */
-details.hint-panel>summary{list-style:none;display:inline-flex;align-items:center;gap:5px;margin:8px 16px 0;color:var(--accent);font-size:14px;cursor:pointer}
+details.hint-panel>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;margin:10px 2px 0;color:var(--accent-ink);font-size:15px;font-weight:700;cursor:pointer}
 details.hint-panel>summary::-webkit-details-marker{display:none}
-details.hint-panel>.panel{margin-top:8px;padding:12px 16px;border-radius:var(--radius);background:var(--group);color:var(--text-2);font-size:14px}
+details.hint-panel>.panel{margin-top:10px;padding:14px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink-2);font-size:15px}
 .panel p{margin:0 0 10px}
 .examples{display:flex;flex-direction:column;gap:8px}
-.example{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;text-align:left;font-size:14px;color:var(--text-2);background:none;border:0;padding:0;cursor:pointer}
-.example code{color:var(--text);background:var(--fill-2);border-radius:6px;padding:2px 6px}
-.example:hover code{box-shadow:inset 0 0 0 1px var(--accent)}
+.example{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;text-align:left;font-size:15px;color:var(--ink-2);background:none;border:0;padding:0;cursor:pointer}
+.example code{color:var(--ink);background:var(--hover);border-radius:6px;padding:2px 6px}
+.example:hover code{box-shadow:inset 0 0 0 1px var(--blue)}
 
-/* Icon picker */
-.search{display:flex;align-items:center;gap:10px;margin:12px 12px 0;padding:0 6px 0 4px;height:44px;border-radius:12px;background:var(--fill)}
-.search>.mdi{font-size:20px;color:var(--text-2)}
-.search input{flex:1;min-width:0;height:100%;border:0;background:none;font-size:16px;outline:none}
-.icon-current{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:9px;font-size:22px;color:var(--text-2)}
-.icon-current:empty::before{content:"\F0349";font-family:mdi;font-size:20px}
-.icon-current.set{background:var(--accent-soft);color:var(--accent)}
-.icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;max-height:228px;overflow-y:auto;padding:12px}
-.icon-tile{height:48px;padding:0;border:0;border-radius:12px;background:var(--fill-2);color:var(--text);font-size:25px;display:grid;place-items:center;cursor:pointer}
-.icon-tile:hover{background:var(--fill)}
-.icon-tile.selected{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
-.empty{color:var(--text-2);font-size:14px;padding:4px}
+/* Icon picker: pictogram tiles */
+.search{display:flex;align-items:center;gap:10px;padding:10px 10px 0}
+.search input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:16px;outline:none}
+.search input:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.icon-current{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:8px;border:2px dashed var(--line);color:var(--ink-2);font-size:24px}
+.icon-current.set{border:0;background:var(--blue);color:#fff;font-size:28px}
+.icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;max-height:240px;overflow-y:auto;padding:12px 10px 10px}
+.icon-tile{aspect-ratio:1;min-height:48px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:26px;display:grid;place-items:center;cursor:pointer}
+.icon-tile:hover{border-color:var(--accent-ink)}
+.icon-tile.selected{border-color:var(--blue);background:var(--blue);color:#fff}
+.empty{color:var(--ink-2);font-size:15px;padding:4px}
 
-/* Buttons in sheets */
-.button{height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--fill);color:var(--accent);font-size:16px;font-weight:600;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
-.button:hover{filter:brightness(.97)}
-.button.filled{background:var(--accent);color:var(--on-accent)}
-.button.filled:hover{filter:brightness(1.08)}
+/* Buttons in dialogs */
+.button{height:48px;padding:0 20px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-size:16px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.button:hover{background:var(--hover)}
+.button.filled{border-color:var(--blue);background:var(--blue);color:#fff}
+.button.filled:hover{filter:brightness(1.15)}
+.button.print{border-color:var(--yellow);background:var(--yellow);color:var(--on-yellow)}
+.button.danger{border-color:var(--danger);background:var(--danger);color:#fff}
 .button:disabled{opacity:.5;cursor:default;filter:none}
-.button .mdi{font-size:19px}
-.link{border:0;background:none;padding:0;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.button .mdi{font-size:20px}
+.link{border:0;background:none;padding:0;color:var(--accent-ink);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
 
-/* Sheets (dialogs): from the bottom on a phone, centred on a wide screen */
-dialog{border:0;padding:0;width:min(560px,calc(100% - 32px));max-height:calc(100% - 48px);background:var(--bg);color:var(--text);
-  border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.3)}
-dialog::backdrop{background:rgba(0,0,0,.38)}
-dialog[open]{animation:sheet-in .28s cubic-bezier(.2,.8,.2,1)}
-@keyframes sheet-in{from{opacity:0;transform:translateY(24px)}}
-dialog form{padding:20px 16px 0}
-dialog h2{margin:0 4px 14px;font-size:20px;font-weight:600;letter-spacing:-.01em}
-dialog .group-title{margin-top:22px}
-dialog .hint{font-size:14px;color:var(--text-2);margin:8px 4px 0;line-height:1.45}
+/* Dialogs: sheets from the bottom on a phone, centred on a wide screen */
+dialog{border:0;padding:0;width:min(560px,calc(100% - 32px));max-height:calc(100% - 48px);background:var(--ground);color:var(--ink);border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,16,48,.45)}
+dialog[open]{animation:sheet-in .26s cubic-bezier(.16,1,.3,1)}
+@keyframes sheet-in{from{opacity:0;transform:translateY(28px)}}
+dialog form{padding:0 16px}
+dialog h2{margin:0 -16px 16px;padding:16px;background:var(--band);color:#fff;font-size:25px;line-height:1.2;font-weight:800;border-radius:16px 16px 0 0}
+dialog .heading{margin-top:22px}
+dialog .hint{font-size:16px;color:var(--ink-2);margin:10px 2px 0}
 .dialog-actions{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:10px;margin:20px -16px 0;
-  padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:.5px solid var(--separator)}
+  padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:var(--ground);border-top:1px solid var(--line)}
 @media (max-width:899px){
   dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:92vh}
-  dialog::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--separator);margin:8px auto 0}
   .dialog-actions .button{flex:1}
 }
-.field{position:relative;display:block;margin-top:10px;border-radius:var(--radius);background:var(--group)}
-.field>.label{display:block;padding:9px 16px 0;font-size:12px;color:var(--text-2)}
-.field input,.field select{display:block;width:100%;min-height:42px;padding:2px 16px 10px;border:0;background:none;font-size:16px;outline:none;appearance:none;-webkit-appearance:none}
-.field input[type=file]{padding-top:8px}
-.field.select::after{content:"\F0140";font-family:mdi;position:absolute;right:14px;top:50%;transform:translateY(-35%);font-size:20px;color:var(--text-2);pointer-events:none}
-.field:focus-within{box-shadow:0 0 0 2px var(--accent)}
-.field select option{background:var(--group);color:var(--text)}
-.check{display:flex;gap:12px;align-items:center;margin-top:12px;padding:12px 16px;border-radius:var(--radius);background:var(--group);cursor:pointer}
-.check input,.label-row input{width:20px;height:20px;margin:0;accent-color:var(--accent);flex:none}
+.field{position:relative;display:block;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.field>.label{display:block;padding:9px 14px 0;font-size:13px;font-weight:700;color:var(--ink-2)}
+.field input,.field select{display:block;width:100%;min-height:42px;padding:2px 14px 10px;border:0;background:none;font-size:16px;font-weight:600;outline:none;appearance:none;-webkit-appearance:none}
+.field input[type=file]{padding-top:8px;font-weight:500}
+.field.select::after{content:"\F0140";font-family:mdi;position:absolute;right:12px;top:50%;transform:translateY(-30%);font-size:22px;color:var(--accent-ink);pointer-events:none}
+.field:focus-within{outline:3px solid var(--focus);outline-offset:1px}
+.field select option{background:var(--panel);color:var(--ink)}
+.check{display:flex;gap:12px;align-items:center;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;font-weight:600}
+.check input,.label-row input{width:22px;height:22px;margin:0;accent-color:var(--blue);flex:none}
 .check.disabled{opacity:.5;cursor:default}
-.label-list{margin-top:10px;max-height:280px;overflow-y:auto;border-radius:var(--radius);background:var(--group)}
-.label-item{position:relative}
-.label-item+.label-item::before{content:"";position:absolute;top:0;left:48px;right:0;border-top:.5px solid var(--separator)}
-.label-row{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 16px;cursor:pointer}
-.label-row:hover{background:var(--fill-2)}
-.label-row .size{margin-left:auto;color:var(--text-2);font-size:14px;white-space:nowrap}
-.offsets{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:0 16px 12px 48px;color:var(--text-2);font-size:14px}
+.label-list{margin-top:12px;max-height:280px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.label-item+.label-item{border-top:1px solid var(--line-2)}
+.label-row{display:flex;gap:12px;align-items:center;min-height:52px;padding:8px 14px;cursor:pointer;font-weight:600}
+.label-row:hover{background:var(--hover)}
+.label-row .size{margin-left:auto;color:var(--ink-2);font-size:14px;font-weight:500;white-space:nowrap}
+.offsets{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:0 14px 12px 48px;color:var(--ink-2);font-size:14px}
 .offsets label{display:inline-flex;align-items:center;gap:6px}
-.offsets input{width:72px;font-size:16px;color:var(--text);background:var(--fill);border:0;border-radius:8px;padding:6px 8px;text-align:right;outline:none}
-.offsets input:focus{box-shadow:0 0 0 2px var(--accent)}
+.offsets input{width:76px;height:40px;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 8px;text-align:right;outline:none}
+.offsets input:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
 #batch-dialog{width:min(760px,calc(100% - 32px))}
 @media (max-width:899px){ #batch-dialog{width:100%}}
 .batch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
-.batch-item{margin:0;padding:8px;border-radius:var(--radius);background:var(--group);font-size:13px;color:var(--text-2)}
-.batch-item img{display:block;width:100%;height:auto;background:#fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.15);margin-bottom:6px}
-.batch-item.error{box-shadow:inset 0 0 0 1.5px var(--destructive);color:var(--destructive)}
+.batch-item{margin:0;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:14px;color:var(--ink-2)}
+.batch-item img{display:block;width:100%;height:auto;background:#fff;border-radius:3px;box-shadow:0 0 0 1px var(--label-edge);margin-bottom:6px}
+.batch-item.error{border-color:var(--danger);color:var(--danger)}
 
 /* Toast */
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;max-width:calc(100% - 32px);padding:12px 18px;border-radius:14px;
-  background:rgba(32,32,34,.94);color:#fff;font-size:15px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25);
-  opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:opacity .2s,transform .2s,visibility .2s}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));z-index:20;max-width:calc(100% - 32px);padding:12px 18px;border-radius:12px;
+  background:var(--blue);color:#fff;font-size:16px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.28);
+  opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:opacity .2s,transform .2s cubic-bezier(.16,1,.3,1),visibility .2s}
 .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.toast.error{background:var(--destructive)}
+.toast.error{background:var(--danger)}
 
+/* Short phones: a smaller label keeps the text field in view above the print bar. */
+@media (max-width:899px) and (max-height:720px){
+  .stage-wrap{padding-top:10px}
+  .label-frame{padding:10px 12px 8px}
+  .label-frame img{max-height:13vh}
+  .roll{min-height:42px}
+}
 @media (min-width:900px){
-  .nav{padding-left:24px;padding-right:16px}
-  .nav-button .text{display:inline}
-  .page{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:start;gap:28px;padding:28px 28px 40px}
-  .canvas{display:flex;flex-direction:column;gap:16px;position:sticky;top:calc(var(--nav) + 28px);min-width:0}
+  .band{padding-left:24px;padding-right:16px}
+  .band-button .text{display:inline}
+  .page{display:grid;grid-template-columns:minmax(0,1fr) 420px;align-items:start;gap:32px;padding:32px 32px 48px}
+  .canvas{display:flex;flex-direction:column;gap:24px;position:sticky;top:88px;min-width:0}
   .stage-wrap{position:static;margin:0;padding:0;background:none}
-  .stage-wrap::after{display:none}
-  .stage{min-height:min(52vh,460px);padding:44px 44px 80px;border-radius:22px}
-  .stage img{max-height:min(38vh,380px)}
-  .size-pill{bottom:20px}
-  .printbar{position:static;padding:0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
-  .canvas .strip{margin:0;padding:8px 0 4px}
-  .templates-block .group-title,.templates-block .note{margin-left:4px;margin-right:4px}
-  .toast{bottom:28px}
+  .label-frame{padding:40px 40px 36px;min-height:min(42vh,380px)}
+  .label-frame img{max-height:min(34vh,320px)}
+  .roll{min-height:56px;padding:0 18px}
+  .printbar{position:static;padding:0;background:none;border:0;box-shadow:none}
+  .print-button{flex:0 1 320px;margin-left:auto}
+  .canvas .strip{margin:0;padding:2px 0 6px;flex-wrap:wrap;overflow:visible}
+  .inspector{padding-top:2px}
+  .toast{bottom:32px}
 }
 </style>
 </head>
 <body>
-<header class="nav">
+<header class="band">
   <!-- The Label Studio mark, drawn on the MDI grid (brand: mdi-peel-label.svg). -->
   <svg class="brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5H20A2 2 0 0 1 22 7V13H16V19H4A2 2 0 0 1 2 17V7A2 2 0 0 1 4 5ZM4.5 16.5H11.5V11.6L8 8.6L4.5 11.6ZM13 8V9.8H19.5V8ZM16.9 13.9H22L16.9 19Z"/></svg>
   <div class="title">Label Studio</div>
-  <button class="nav-button" type="button" onclick="openBatch()" aria-label="Print a list"><span class="mdi">&#xF0279;</span><span class="text">Print a list</span></button>
-  <button class="nav-button" type="button" title="Printer settings" aria-label="Printer settings" onclick="openSettings()"><span class="mdi">&#xF0493;</span></button>
+  <button class="band-button" type="button" onclick="openBatch()" aria-label="Print a list"><span class="mdi">&#xF0279;</span><span class="text">Print a list</span></button>
+  <button class="band-button" type="button" title="Printer settings" aria-label="Printer settings" onclick="openSettings()"><span class="mdi">&#xF0493;</span></button>
 </header>
 
 <main class="page">
   <section class="canvas" aria-label="Label">
     <div class="stage-wrap">
-      <div class="stage">
-        <img id="preview" alt="Label preview">
-        <label class="size-pill" title="Label size"><select id="label_size" aria-label="Label size"></select></label>
+      <div class="sign" id="stage">
+        <div class="label-frame">
+          <span class="label-box"><img id="preview" alt="Label preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1050' height='330'/%3E"><span class="empty-hint" aria-hidden="true">Type a word below</span></span>
+        </div>
+        <label class="roll"><span class="roll-name" id="roll-name"></span><span class="change" aria-hidden="true">Change<span class="mdi">&#xF0142;</span></span><select id="label_size" aria-label="Label size"></select></label>
       </div>
       <p class="preview-error" id="preview-error" role="alert"></p>
     </div>
@@ -342,7 +363,7 @@ dialog .hint{font-size:14px;color:var(--text-2);margin:8px 4px 0;line-height:1.4
     </div>
 
     <div class="templates-block">
-      <h2 class="group-title">Templates</h2>
+      <h2 class="heading">Templates</h2>
       <div class="strip" id="templates"></div>
       <p class="note" id="ha-hint" hidden></p>
     </div>
@@ -358,7 +379,7 @@ dialog .hint{font-size:14px;color:var(--text-2);margin:8px 4px 0;line-height:1.4
 
     <div class="panel-stack" id="tab-text" role="tabpanel" aria-label="Text">
       <div>
-        <div class="group"><textarea class="text-input" id="text" aria-label="Label text" placeholder="Type the label text. One line per row; long lines wrap."></textarea></div>
+        <div class="box"><textarea class="field-text" id="text" aria-label="Label text" placeholder="Type the label text. One line per row; long lines wrap."></textarea></div>
         <details class="hint-panel" id="ha-templates" hidden>
           <summary><span class="mdi">&#xF0169;</span>Use Home Assistant templates</summary>
           <div class="panel">
@@ -372,12 +393,12 @@ dialog .hint{font-size:14px;color:var(--text-2);margin:8px 4px 0;line-height:1.4
           </div>
         </details>
       </div>
-      <div class="group">
-        <label class="row select-row"><span class="key">Font</span><select id="font">{% for id, name in fonts.items() %}<option value="{{ id }}">{{ name }}</option>{% endfor %}</select></label>
-        <div class="row"><span class="key">Weight</span><span class="spacer"></span>
+      <div class="box rows">
+        <label class="row"><span class="key">Font</span><span class="control select"><select id="font">{% for id, name in fonts.items() %}<option value="{{ id }}">{{ name }}</option>{% endfor %}</select></span></label>
+        <div class="row"><span class="key">Weight</span>
           <div class="seg" data-for="weight" role="group" aria-label="Weight"><button type="button" data-value="bold">Bold</button><button type="button" data-value="regular">Regular</button></div>
           <input type="hidden" id="weight" value="bold"></div>
-        <div class="row"><span class="key">Align</span><span class="spacer"></span>
+        <div class="row"><span class="key">Align</span>
           <div class="seg" data-for="align" role="group" aria-label="Align">
             <button type="button" data-value="left" aria-label="Left"><span class="mdi">&#xF0262;</span></button>
             <button type="button" data-value="center" aria-label="Centre"><span class="mdi">&#xF0260;</span></button>
@@ -385,20 +406,20 @@ dialog .hint{font-size:14px;color:var(--text-2);margin:8px 4px 0;line-height:1.4
           </div>
           <input type="hidden" id="align" value="left"></div>
         <label class="row slider-row"><span class="key">Text size</span><output id="text_size_out"></output><input id="text_size" type="range" min="0" max="72" step="1" value="0"></label>
-        <label class="row select-row"><span class="key">Hyphenation</span><select id="language">{% for code, name in languages.items() %}<option value="{{ code }}">{{ name }}</option>{% endfor %}</select></label>
+        <label class="row"><span class="key">Hyphenation</span><span class="control select"><select id="language">{% for code, name in languages.items() %}<option value="{{ code }}">{{ name }}</option>{% endfor %}</select></span></label>
       </div>
     </div>
 
     <div class="panel-stack" id="tab-image" role="tabpanel" aria-label="Image" hidden>
-      <div class="group seg-row">
-        <div class="seg wide" role="group" aria-label="Image">
+      <div class="box seg-box">
+        <div class="seg" role="group" aria-label="Image">
           <button type="button" data-graphic="">None</button>
           <button type="button" data-graphic="icon"><span class="mdi">&#xF02E9;</span>Icon</button>
           <button type="button" data-graphic="qr"><span class="mdi">&#xF0432;</span>QR code</button>
         </div>
         <input type="hidden" id="graphic">
       </div>
-      <div class="group" id="icon-picker">
+      <div class="box" id="icon-picker">
         <div class="search">
           <span class="icon-current" id="icon-current" title="No icon"></span>
           <input id="icon-search" autocomplete="off" aria-label="Search icons" placeholder="Search icons, e.g. fridge, or an emoji">
@@ -406,19 +427,19 @@ dialog .hint{font-size:14px;color:var(--text-2);margin:8px 4px 0;line-height:1.4
         <div class="icon-grid" id="icon-grid"></div>
       </div>
       <input type="hidden" id="icon">
-      <div class="group" id="qr-field"><input class="text-input" id="qr" aria-label="QR code content" placeholder="URL or text for the QR code"></div>
-      <div class="group" id="image-options">
-        <label class="row select-row"><span class="key">Position</span><select id="image_position"><option value="left">Left of the text</option><option value="right">Right of the text</option><option value="top">Above the text</option><option value="bottom">Below the text</option></select></label>
+      <div class="box" id="qr-field"><input class="field-text" id="qr" aria-label="QR code content" placeholder="URL or text for the QR code"></div>
+      <div class="box rows" id="image-options">
+        <label class="row"><span class="key">Position</span><span class="control select"><select id="image_position"><option value="left">Left of the text</option><option value="right">Right of the text</option><option value="top">Above the text</option><option value="bottom">Below the text</option></select></span></label>
         <label class="row slider-row"><span class="key">Size</span><output id="icon_size_out"></output><input id="icon_size" type="range" min="20" max="100" step="5" value="100"></label>
       </div>
     </div>
 
     <div class="panel-stack" id="tab-date" role="tabpanel" aria-label="Date" hidden>
       <div>
-        <div class="group">
-          <label class="row select-row"><span class="key">Date</span><select id="date_mode" onchange="toggleDate()"><option value="">None</option><option value="today">Today, when printed</option><option value="fixed">Pick a date</option></select></label>
-          <label class="row" id="date_fixed_label" hidden><span class="key">On</span><input id="date_fixed" type="date"></label>
-          <label class="row select-row"><span class="key">Format</span><select id="date_format">{% for pattern, example in date_formats.items() %}<option value="{{ pattern }}">{{ example }}</option>{% endfor %}</select></label>
+        <div class="box rows">
+          <label class="row"><span class="key">Date</span><span class="control select"><select id="date_mode" onchange="toggleDate()"><option value="">None</option><option value="today">Today, when printed</option><option value="fixed">Pick a date</option></select></span></label>
+          <label class="row" id="date_fixed_label" hidden><span class="key">On</span><span class="control"><input id="date_fixed" type="date"></span></label>
+          <label class="row"><span class="key">Format</span><span class="control select"><select id="date_format">{% for pattern, example in date_formats.items() %}<option value="{{ pattern }}">{{ example }}</option>{% endfor %}</select></span></label>
         </div>
         <p class="note">The date goes on the label under the text, smaller.</p>
       </div>
@@ -426,7 +447,7 @@ dialog .hint{font-size:14px;color:var(--text-2);margin:8px 4px 0;line-height:1.4
 
     <div class="panel-stack" id="tab-layout" role="tabpanel" aria-label="Layout" hidden>
       <div>
-        <div class="group">
+        <div class="box rows">
           <label class="row slider-row"><span class="key">Icon margin</span><output id="icon_margin_out"></output><input id="icon_margin" type="range" min="0" max="8" step="0.5" value="{{ margin }}"></label>
           <label class="row slider-row"><span class="key">Text margin</span><output id="text_margin_out"></output><input id="text_margin" type="range" min="0" max="8" step="0.5" value="{{ margin }}"></label>
           <label class="row slider-row"><span class="key">Space between</span><output id="gap_out"></output><input id="gap" type="range" min="0" max="8" step="0.5" value="{{ gap }}"></label>
@@ -445,13 +466,13 @@ dialog .hint{font-size:14px;color:var(--text-2);margin:8px 4px 0;line-height:1.4
     <label class="field" data-backend="cups"><span class="label">CUPS printer name</span><input id="cups_printer" placeholder="DYMO"></label>
     <label class="check" data-backend="direct"><input id="fallback_cups" type="checkbox"> Fall back to CUPS if USB fails</label>
 
-    <h3 class="group-title">Label sizes</h3>
+    <h3 class="heading">Label sizes</h3>
     <p class="hint" style="margin-top:0">Tick the labels you use; favourites appear on the label screen and are the sizes computers can choose when printing over the network. If a label type prints off-centre, correct it here: horizontal <b>+</b> moves the print right, vertical <b>−</b> moves it up (in mm).</p>
     <label class="field"><span class="label">Search labels</span><input id="label-search" autocomplete="off" placeholder="e.g. 11354, address or 57"></label>
     <div class="label-list" id="label-list"></div>
     <label class="field select"><span class="label">Default label</span><select id="default_label"></select></label>
 
-    <h3 class="group-title">Network printer</h3>
+    <h3 class="heading">Network printer</h3>
     <label class="check" id="print_server_label" style="margin-top:0"><input id="print_server" type="checkbox"> Share this printer on the network</label>
     <p class="hint" id="print-server-info"></p>
     <div class="dialog-actions">
@@ -482,7 +503,7 @@ dialog .hint{font-size:14px;color:var(--text-2);margin:8px 4px 0;line-height:1.4
     <div class="batch-grid" id="batch-grid"></div>
     <div class="dialog-actions">
       <button class="button" type="button" onclick="$('batch-dialog').close()">Cancel</button>
-      <button class="button filled" type="button" id="batch-print" onclick="printBatch()" disabled><span class="mdi">&#xF042A;</span><span>Print</span></button>
+      <button class="button print" type="button" id="batch-print" onclick="printBatch()" disabled><span class="mdi">&#xF042A;</span><span>Print</span></button>
     </div>
   </form>
 </dialog>
@@ -493,7 +514,7 @@ dialog .hint{font-size:14px;color:var(--text-2);margin:8px 4px 0;line-height:1.4
     <p class="hint" id="confirm-text"></p>
     <div class="dialog-actions">
       <button class="button" value="cancel">Cancel</button>
-      <button class="button filled" value="ok" id="confirm-ok"></button>
+      <button class="button danger" value="ok" id="confirm-ok"></button>
     </div>
   </form>
 </dialog>
@@ -553,8 +574,13 @@ function confirmDialog(title, text, action) {
 let previewTimer, previewUrl, previewSeq = 0;
 async function refresh() {
   const seq = ++previewSeq;
-  const r = await post('api/preview', value());
+  const label = value();
+  $('stage').classList.toggle('is-empty', !label.text.trim() && !label.graphic && !label.date);
+  $('stage').classList.add('loading');
+  const r = await post('api/preview', label).catch(() => null);
   if (seq !== previewSeq) return;
+  $('stage').classList.remove('loading');
+  if (!r) { $('preview-error').textContent = 'Preview failed: the app did not answer'; return; }
   if (!r.ok) {
     const result = await r.json().catch(() => ({}));
     $('preview-error').textContent = result.message || 'Preview failed';
@@ -607,15 +633,26 @@ document.querySelectorAll('[data-step]').forEach(button => button.addEventListen
 
 // Label sizes: the main screen offers the favourites (plus a template's size when it is not one).
 
+const rollName = name => name.replace(/ \((.*)\)$/, ' · $1');
 function fillLabelSelect(select, ids, selected) {
-  select.replaceChildren(...ids.map(id => new Option(LABEL_NAMES[id] || id, id)));
+  select.replaceChildren(...ids.map(id => new Option(rollName(LABEL_NAMES[id] || id), id)));
   if (selected) select.value = selected;
 }
+function showRoll() {
+  const id = $('label_size').value;
+  const [, name, dims] = (LABEL_NAMES[id] || '').match(/^(.*) \((.*)\)$/) || [, LABEL_NAMES[id] || id, ''];
+  const [number, ...words] = name.split(' ');
+  const el = $('roll-name');
+  el.replaceChildren(dims ? `${number} · ${dims}` : number);
+  if (words.length) el.append(Object.assign(document.createElement('small'), {textContent: words.join(' ')}));
+}
+$('label_size').addEventListener('change', showRoll);
 
 function setLabelSize(id) {
   const ids = [...settings.favorite_labels];
   if (id && LABEL_NAMES[id] && !ids.includes(id)) ids.push(id);
   fillLabelSelect($('label_size'), ids, id && LABEL_NAMES[id] ? id : settings.default_label);
+  showRoll();
 }
 
 async function loadSettings() {
@@ -713,6 +750,7 @@ async function loadIcons() {
     document.fonts.add(await face.load());
   } catch (e) { /* tiles fall back to the icon names in their tooltips */ }
   setIcon($('icon').value);
+  renderTemplates(templateList);
 }
 
 // Sliders and date
@@ -744,14 +782,19 @@ async function printLabel() {
   const btn = $('print-btn');
   const label = btn.lastElementChild;
   btn.disabled = true; label.textContent = 'Printing…';
+  let printed = false;
   try {
     const r = await post('api/print', value());
     const result = await r.json().catch(() => ({}));
-    toast(result.message || (r.ok ? 'Sent to printer' : 'Print failed'), !r.ok);
+    printed = r.ok;
+    if (!r.ok) toast(result.message || 'Print failed', true);
   } catch (e) {
     toast('Print failed: ' + e.message, true);
   } finally {
-    btn.disabled = false; label.textContent = 'Print';
+    btn.disabled = false;
+    label.textContent = printed ? 'Printed' : 'Print';
+    btn.classList.toggle('done', printed);
+    if (printed) setTimeout(() => { label.textContent = 'Print'; btn.classList.remove('done'); }, 1600);
   }
 }
 
@@ -863,36 +906,46 @@ function loadTemplate(t) {
   syncSegments();
 }
 
+let templateList = [];
+function templateTile(t) {
+  const tile = document.createElement('span');
+  tile.className = 'tile';
+  tile.setAttribute('aria-hidden', 'true');
+  const icon = t.icon || t.emoji || '';
+  const graphic = t.graphic ?? (icon ? 'icon' : t.qr ? 'qr' : '');
+  const g = graphic === 'icon' && icon ? glyph(icon) : graphic === 'qr' ? {text: String.fromCodePoint(0xF0432), mdi: true} : null;
+  if (g && g.text !== '?') {
+    tile.textContent = g.text;
+    if (g.mdi) tile.classList.add('mdi');
+  } else {
+    // No pictogram: the template's first letter, as on a platform sign.
+    tile.textContent = (t.name || '?').trim().charAt(0).toUpperCase();
+    tile.classList.add('text');
+  }
+  return tile;
+}
+
 function renderTemplates(list) {
+  templateList = list;
   const add = document.createElement('button');
   add.type = 'button'; add.className = 'open';
-  add.innerHTML = '<span class="thumb"><span class="mdi">&#xF0415;</span></span><span class="name">Save current</span>';
+  add.innerHTML = '<span class="tile mdi" aria-hidden="true">&#xF0415;</span><span>Save current</span>';
   add.onclick = saveTemplate;
-  const addCard = Object.assign(document.createElement('div'), {className: 'tcard add'});
-  addCard.append(add);
-  const cards = list.map(t => {
-    const card = Object.assign(document.createElement('div'), {className: 'tcard'});
+  const addChip = Object.assign(document.createElement('div'), {className: 'chip add'});
+  addChip.append(add);
+  const chips = list.map(t => {
+    const chip = Object.assign(document.createElement('div'), {className: 'chip'});
     const open = document.createElement('button');
     open.type = 'button'; open.className = 'open'; open.title = 'Use ' + t.name;
-    const thumb = Object.assign(document.createElement('span'), {className: 'thumb'});
-    const img = new Image();
-    img.alt = '';
-    thumb.append(img);
-    open.append(thumb, Object.assign(document.createElement('span'), {className: 'name', textContent: t.name}));
+    open.append(templateTile(t), Object.assign(document.createElement('span'), {textContent: t.name}));
     open.onclick = () => loadTemplate(t);
     const del = document.createElement('button');
     del.type = 'button'; del.className = 'delete'; del.textContent = String.fromCodePoint(0xF0156);
     del.setAttribute('aria-label', 'Delete ' + t.name); del.onclick = () => deleteTemplate(t.name);
-    card.append(open, del);
-    thumbnail(t, img);
-    return card;
+    chip.append(open, del);
+    return chip;
   });
-  $('templates').replaceChildren(addCard, ...cards);
-}
-
-async function thumbnail(t, img) {
-  const r = await post('api/preview', {...FIELD_DEFAULTS, ...t}).catch(() => null);
-  if (r && r.ok) img.src = URL.createObjectURL(await r.blob());
+  $('templates').replaceChildren(addChip, ...chips);
 }
 
 // Printer settings

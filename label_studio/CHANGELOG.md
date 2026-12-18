@@ -2,7 +2,9 @@
 
 ## 1.3.0
 
-- New look, in the style of iOS: on a phone the label stays in view while you edit, with Print and a copies stepper at the bottom; the settings sit in tabs (Text, Image, Date, Layout); templates show as label thumbnails; dialogs open as sheets from the bottom; dark mode follows the system.
+- New look, after Dutch station signage: the label sits on a white sign panel with a yellow edge, every icon in its own square tile, NS blue for the band and selection, yellow only on Print. Hanken Grotesk is bundled with the app (no fonts from the internet).
+- On a phone the label stays in view while you edit, with the copies stepper and Print at the bottom; the settings sit in tabs (Text, Image, Date, Layout); dialogs open as sheets from the bottom. On a wide screen the label is on the left and the controls on the right. Dark mode follows the system.
+- An empty label asks for a word; Print answers on the button (Printing…, Printed).
 - Home Assistant hints (templates, MQTT buttons) only show inside Home Assistant; `/api/status` reports `home_assistant`.
 
 ## 1.2.0
