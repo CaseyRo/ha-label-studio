@@ -1,0 +1,567 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T20:31:06+00:00",
+  "title": "Design System: Label Studio",
+  "extensions": {
+    "colorMeta": {
+      "sign-blue": {
+        "role": "primary",
+        "displayName": "Sign Blue",
+        "canonical": "#003082",
+        "tonalRamp": [
+          "#000c20",
+          "#001841",
+          "#002462",
+          "#003082",
+          "#4064a1",
+          "#8098c0",
+          "#b2c1da",
+          "#e0e6f0"
+        ]
+      },
+      "signal-yellow": {
+        "role": "secondary",
+        "displayName": "Signal Yellow",
+        "canonical": "#ffc917",
+        "tonalRamp": [
+          "#403206",
+          "#80640c",
+          "#bf9711",
+          "#ffc917",
+          "#ffd651",
+          "#ffe48b",
+          "#ffefb9",
+          "#fff9e3"
+        ]
+      },
+      "enamel-white": {
+        "role": "neutral",
+        "displayName": "Enamel White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#404040",
+          "#808080",
+          "#bfbfbf",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "platform-grey": {
+        "role": "neutral",
+        "displayName": "Platform Grey",
+        "canonical": "#e6e9ef",
+        "tonalRamp": [
+          "#3a3a3c",
+          "#737478",
+          "#acafb3",
+          "#e6e9ef",
+          "#eceef3",
+          "#f2f4f7",
+          "#f8f8fa",
+          "#fcfcfd"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#141414",
+        "tonalRamp": [
+          "#050505",
+          "#0a0a0a",
+          "#0f0f0f",
+          "#141414",
+          "#4f4f4f",
+          "#8a8a8a",
+          "#b8b8b8",
+          "#e3e3e3"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#4a5163",
+        "tonalRamp": [
+          "#121419",
+          "#252832",
+          "#383d4a",
+          "#4a5163",
+          "#777c8a",
+          "#a4a8b1",
+          "#c9cbd0",
+          "#e9eaec"
+        ]
+      },
+      "placeholder": {
+        "role": "neutral",
+        "displayName": "Placeholder",
+        "canonical": "#5f6778",
+        "tonalRamp": [
+          "#181a1e",
+          "#30343c",
+          "#474d5a",
+          "#5f6778",
+          "#878d9a",
+          "#afb3bc",
+          "#cfd1d6",
+          "#ecedef"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#c3c9d4",
+        "tonalRamp": [
+          "#313235",
+          "#62646a",
+          "#92979f",
+          "#c3c9d4",
+          "#d2d6df",
+          "#e1e4ea",
+          "#edeff2",
+          "#f8f9fa"
+        ]
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "Line Soft",
+        "canonical": "#dde1e8",
+        "tonalRamp": [
+          "#37383a",
+          "#6e7074",
+          "#a6a9ae",
+          "#dde1e8",
+          "#e6e8ee",
+          "#eef0f4",
+          "#f5f6f8",
+          "#fbfbfc"
+        ]
+      },
+      "hover-wash": {
+        "role": "neutral",
+        "displayName": "Hover Wash",
+        "canonical": "#eef1f6",
+        "tonalRamp": [
+          "#3c3c3e",
+          "#77787b",
+          "#b2b5b8",
+          "#eef1f6",
+          "#f2f4f8",
+          "#f6f8fa",
+          "#fafbfc",
+          "#fdfdfe"
+        ]
+      },
+      "tile-wash": {
+        "role": "neutral",
+        "displayName": "Tile Wash",
+        "canonical": "#cfdaf1",
+        "tonalRamp": [
+          "#34363c",
+          "#686d78",
+          "#9ba4b5",
+          "#cfdaf1",
+          "#dbe3f4",
+          "#e7ecf8",
+          "#f1f4fb",
+          "#f9fbfd"
+        ]
+      },
+      "danger-red": {
+        "role": "error",
+        "displayName": "Danger Red",
+        "canonical": "#c8102e",
+        "tonalRamp": [
+          "#32040c",
+          "#640817",
+          "#960c22",
+          "#c8102e",
+          "#d64c62",
+          "#e48896",
+          "#eeb7c0",
+          "#f8e2e6"
+        ]
+      },
+      "night-ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#00112e",
+        "tonalRamp": [
+          "#00040c",
+          "#000817",
+          "#000d22",
+          "#00112e",
+          "#404c62",
+          "#808896",
+          "#b2b8c0",
+          "#e0e2e6"
+        ],
+        "mode": "dark"
+      },
+      "night-panel": {
+        "role": "neutral",
+        "displayName": "Night Panel",
+        "canonical": "#0b2552",
+        "tonalRamp": [
+          "#030914",
+          "#061229",
+          "#081c3e",
+          "#0b2552",
+          "#485c7d",
+          "#8592a8",
+          "#b6becb",
+          "#e2e5ea"
+        ],
+        "mode": "dark"
+      },
+      "night-band": {
+        "role": "neutral",
+        "displayName": "Night Band",
+        "canonical": "#001a45",
+        "tonalRamp": [
+          "#000611",
+          "#000d22",
+          "#001434",
+          "#001a45",
+          "#405374",
+          "#808ca2",
+          "#b2bac7",
+          "#e0e4e9"
+        ],
+        "mode": "dark"
+      },
+      "night-ink-muted": {
+        "role": "neutral",
+        "displayName": "Night Ink Muted",
+        "canonical": "#b8c3d9",
+        "tonalRamp": [
+          "#2e3136",
+          "#5c626c",
+          "#8a92a3",
+          "#b8c3d9",
+          "#cad2e2",
+          "#dce1ec",
+          "#eaedf4",
+          "#f6f8fa"
+        ],
+        "mode": "dark"
+      },
+      "night-line": {
+        "role": "neutral",
+        "displayName": "Night Line",
+        "canonical": "#2a4373",
+        "tonalRamp": [
+          "#0a111d",
+          "#15223a",
+          "#203256",
+          "#2a4373",
+          "#5f7296",
+          "#94a1b9",
+          "#bfc7d5",
+          "#e5e8ee"
+        ],
+        "mode": "dark"
+      },
+      "night-line-soft": {
+        "role": "neutral",
+        "displayName": "Night Line Soft",
+        "canonical": "#1c3563",
+        "tonalRamp": [
+          "#070d19",
+          "#0e1a32",
+          "#15284a",
+          "#1c3563",
+          "#55688a",
+          "#8e9ab1",
+          "#bbc2d0",
+          "#e4e7ec"
+        ],
+        "mode": "dark"
+      },
+      "night-hover": {
+        "role": "neutral",
+        "displayName": "Night Hover",
+        "canonical": "#13306a",
+        "tonalRamp": [
+          "#050c1a",
+          "#0a1835",
+          "#0e2450",
+          "#13306a",
+          "#4e648f",
+          "#8998b4",
+          "#b8c1d2",
+          "#e3e6ed"
+        ],
+        "mode": "dark"
+      },
+      "night-accent-ink": {
+        "role": "neutral",
+        "displayName": "Night Accent Ink",
+        "canonical": "#9cb9ff",
+        "tonalRamp": [
+          "#272e40",
+          "#4e5c80",
+          "#758bbf",
+          "#9cb9ff",
+          "#b5caff",
+          "#cedcff",
+          "#e1eaff",
+          "#f3f7ff"
+        ],
+        "mode": "dark"
+      },
+      "night-placeholder": {
+        "role": "neutral",
+        "displayName": "Night Placeholder",
+        "canonical": "#9aa8c4",
+        "tonalRamp": [
+          "#262a31",
+          "#4d5462",
+          "#747e93",
+          "#9aa8c4",
+          "#b3bed3",
+          "#ccd4e2",
+          "#e1e5ed",
+          "#f3f5f8"
+        ],
+        "mode": "dark"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Dialog titles on the blue header."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "App name in the band."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "The Print button."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Everything else; 600 for controls, 700 for names, 800 when active."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Notes, hints, roll subtitle."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Captions inside dialog fields."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sign-lift",
+        "value": "0 1px 2px rgba(0,22,64,.08),0 8px 24px rgba(0,22,64,.1)",
+        "purpose": "The sign panel only (dark: 0 8px 24px rgba(0,0,0,.45))."
+      },
+      {
+        "name": "label-edge",
+        "value": "0 0 0 1px var(--label-edge),0 2px 6px rgba(0,22,64,.12)",
+        "purpose": "White label preview inside the sign."
+      },
+      {
+        "name": "printbar",
+        "value": "0 -4px 16px rgba(0,22,64,.06)",
+        "purpose": "Fixed phone print bar."
+      },
+      {
+        "name": "sheet",
+        "value": "0 24px 64px rgba(0,0,0,.35)",
+        "purpose": "Dialogs, over a rgba(0,16,48,.45) backdrop."
+      },
+      {
+        "name": "toast",
+        "value": "0 8px 24px rgba(0,0,0,.28)",
+        "purpose": "Toast."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-sheet",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Dialog slide-up (260ms, 28px) and toast (200ms, 12px)."
+      },
+      {
+        "name": "press",
+        "value": "transform .12s",
+        "purpose": "Print button scales to .98 on press."
+      },
+      {
+        "name": "hover",
+        "value": "150ms",
+        "purpose": "Border, background and opacity changes on chips, tiles, delete badge, preview fade."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "prefers-reduced-motion switches every transition and animation off."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "900px"
+      },
+      {
+        "name": "framed-band",
+        "value": "870px"
+      },
+      {
+        "name": "short-phone",
+        "value": "max-height 720px"
+      }
+    ],
+    "darkMode": {
+      "triggers": [
+        ":root.dark (Home Assistant dark theme)",
+        "prefers-color-scheme: dark when not themed"
+      ],
+      "focus": "#ffffff",
+      "accentInk": "#9cb9ff",
+      "selection": "#e6e9ef on #003082 text",
+      "unchanged": [
+        "sign-blue",
+        "signal-yellow",
+        "danger-red"
+      ]
+    }
+  },
+  "components": [
+    {
+      "name": "Print Button",
+      "kind": "button",
+      "refersTo": "button-print",
+      "description": "The one yellow action: prints the label.",
+      "html": "<button class=\"ds-print\"><svg width=\"23\" height=\"23\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M18 3H6v4h12m1 5a1 1 0 0 1-1-1 1 1 0 0 1 1-1 1 1 0 0 1 1 1 1 1 0 0 1-1 1m-3 7H8v-5h8m3-6H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3z\"/></svg>Print</button>",
+      "css": ".ds-print{font-family:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;height:52px;min-width:200px;border:0;border-radius:12px;background:#ffc917;color:#003082;font-size:18px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:transform .12s,filter .15s}.ds-print:hover{filter:brightness(1.04) saturate(1.05)}.ds-print:active{transform:scale(.98)}.ds-print:focus-visible{outline:3px solid #003082;outline-offset:2px}"
+    },
+    {
+      "name": "Filled Button",
+      "kind": "button",
+      "refersTo": "button-filled",
+      "description": "Confirming action in dialogs.",
+      "html": "<button class=\"ds-btn ds-btn-filled\">Save</button>",
+      "css": ".ds-btn{font-family:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;height:48px;padding:0 20px;border:1px solid #c3c9d4;border-radius:12px;background:#fff;color:#141414;font-size:16px;font-weight:700;cursor:pointer}.ds-btn-filled{border-color:#003082;background:#003082;color:#fff}.ds-btn-filled:hover{filter:brightness(1.15)}.ds-btn:focus-visible{outline:3px solid #003082;outline-offset:2px}"
+    },
+    {
+      "name": "Plain Button",
+      "kind": "button",
+      "refersTo": "button-plain",
+      "description": "Cancel and secondary actions in dialogs.",
+      "html": "<button class=\"ds-btn-plain\">Cancel</button>",
+      "css": ".ds-btn-plain{font-family:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;height:48px;padding:0 20px;border:1px solid #c3c9d4;border-radius:12px;background:#fff;color:#141414;font-size:16px;font-weight:700;cursor:pointer}.ds-btn-plain:hover{background:#eef1f6}.ds-btn-plain:focus-visible{outline:3px solid #003082;outline-offset:2px}"
+    },
+    {
+      "name": "Band",
+      "kind": "nav",
+      "refersTo": "band",
+      "description": "Sticky blue band with the mark, name and icon buttons.",
+      "html": "<header class=\"ds-band\"><span class=\"ds-band-title\">Label Studio</span><button class=\"ds-band-btn\" aria-label=\"Settings\">&#9881;</button></header>",
+      "css": ".ds-band{font-family:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;height:56px;padding:0 6px 0 16px;background:#003082;color:#fff}.ds-band-title{flex:1;font-size:19px;font-weight:800;letter-spacing:-.01em}.ds-band-btn{height:44px;min-width:44px;border:0;border-radius:10px;background:none;color:inherit;font-size:22px;cursor:pointer}.ds-band-btn:hover{background:rgba(255,255,255,.12)}.ds-band-btn:focus-visible{outline:3px solid #ffc917;outline-offset:2px}"
+    },
+    {
+      "name": "Template Chip",
+      "kind": "chip",
+      "refersTo": "template-chip",
+      "description": "A saved template as a small sign: pictogram tile plus name.",
+      "html": "<button class=\"ds-chip\"><span class=\"ds-tile\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M20.79 13.95 18.46 14.57 16.46 13.44V10.56L18.46 9.43 20.79 10.05 21.31 8.12 19.54 7.65 20 5.88 18.07 5.36 17.45 7.69 15.45 8.82 13 7.38V5.12L14.71 3.41 13.29 2 12 3.29 10.71 2 9.29 3.41 11 5.12V7.38L8.5 8.82 6.5 7.69 5.92 5.36 4 5.88 4.47 7.65 2.7 8.12 3.22 10.05 5.55 9.43 7.55 10.56V13.45L5.55 14.58 3.22 13.96 2.7 15.89 4.47 16.36 4 18.12 5.93 18.64 6.55 16.31 8.55 15.18 11 16.62V18.88L9.29 20.59 10.71 22 12 20.71 13.29 22 14.7 20.59 13 18.88V16.62L15.5 15.17 17.5 16.3 18.12 18.63 20 18.12 19.53 16.35 21.3 15.88Z\"/></svg></span>Freezer</button>",
+      "css": ".ds-chip{font-family:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 8px;border:1px solid #c3c9d4;border-radius:12px;background:#fff;color:#141414;font-size:16px;font-weight:700;cursor:pointer;transition:border-color .15s}.ds-chip:hover{border-color:#003082}.ds-chip:focus-visible{outline:3px solid #003082;outline-offset:2px}.ds-tile{width:40px;height:40px;display:grid;place-items:center;border-radius:8px;background:#003082;color:#fff}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segment-active",
+      "description": "Two to four choices in one bordered strip.",
+      "html": "<div class=\"ds-seg\"><button class=\"on\">Bold</button><button>Regular</button></div>",
+      "css": ".ds-seg{font-family:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;min-width:240px;border:1px solid #c3c9d4;border-radius:10px;overflow:hidden;background:#fff}.ds-seg button{height:44px;padding:0 12px;border:0;border-left:1px solid #c3c9d4;background:none;color:#141414;font:inherit;font-size:16px;font-weight:600;cursor:pointer}.ds-seg button:first-child{border-left:0}.ds-seg button:hover{background:#eef1f6}.ds-seg button.on{background:#003082;color:#fff;font-weight:800}.ds-seg button:focus-visible{outline:3px solid #003082;outline-offset:-3px}"
+    },
+    {
+      "name": "Select Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Row control for fonts, formats and sizes.",
+      "html": "<label class=\"ds-row\"><span>Font</span><select class=\"ds-select\"><option>Roboto</option></select></label>",
+      "css": ".ds-row{font-family:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;gap:12px;min-height:56px;color:#141414;font-weight:700;font-size:16px}.ds-row span{width:100px}.ds-select{flex:1;height:44px;padding:0 12px;border:1px solid #c3c9d4;border-radius:10px;background:#fff;color:#141414;font:inherit;font-weight:600;cursor:pointer}.ds-select:hover{border-color:#4a5163}.ds-select:focus-visible{outline:3px solid #003082;outline-offset:1px}"
+    },
+    {
+      "name": "The Sign",
+      "kind": "card",
+      "refersTo": "sign",
+      "description": "The label preview mounted on a white panel with a yellow edge, roll named below.",
+      "html": "<div class=\"ds-sign\"><div class=\"ds-frame\"><div class=\"ds-label\">Kerstkaarten</div></div><div class=\"ds-roll\"><b>99010 · 89 × 28 mm<small>Standard Address</small></b><span>Change ›</span></div></div>",
+      "css": ".ds-sign{font-family:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:360px;background:#fff;border:3px solid #ffc917;border-radius:14px;box-shadow:0 1px 2px rgba(0,22,64,.08),0 8px 24px rgba(0,22,64,.1);overflow:hidden;color:#141414}.ds-frame{display:grid;place-items:center;padding:16px}.ds-label{width:100%;padding:14px 12px;background:#fff;border-radius:4px;box-shadow:0 0 0 1px #c3c9d4,0 2px 6px rgba(0,22,64,.12);font-family:Roboto,Arial,sans-serif;font-weight:700;font-size:30px;color:#000}.ds-roll{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 14px;border-top:1px solid #dde1e8;cursor:pointer}.ds-roll:hover{background:#eef1f6}.ds-roll b{flex:1;font-weight:800}.ds-roll small{display:block;font-size:15px;font-weight:500;color:#4a5163}.ds-roll span{color:#003082;font-weight:700}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Station Sign",
+    "overview": "**Creative North Star: \"The Station Sign\"**\n\nA label is a sign for a thing, so the designer is built like Dutch station signage: a blue band overhead, the label itself mounted on a white enamel sign panel edged in yellow, the word set big and bold, its pictogram in a square tile beside it. Everything else (templates, tabs, rows of settings) sits quietly on a cool platform-grey ground so the sign stays the loudest object on the page.\n\nThe palette is three voices with fixed jobs. Blue is wayfinding: the band, selection, filled controls, the pictogram tiles. Yellow is the one thing to do: Print, and the sign panel's edge that points at what will be printed. White is the surface information is mounted on. At night the ground turns night-blue, the panels a deeper blue, and the label preview stays white, so the sign still reads as the brightest thing on screen.\n\nDensity is phone-first and tap-sized: 44px minimum targets, 56px rows and chips, a sticky sign at the top and a fixed print bar at the bottom. It rejects the grey settings-form editor and toolbar-heavy label software; nothing is decorative, and there is no gradient, glass or ornament.",
+    "keyCharacteristics": [
+      "Blue band, white sign panel with a 3px yellow edge, platform-grey ground.",
+      "One yellow action per screen: Print.",
+      "Hanken Grotesk at 800 for every sign-like word; 600 for controls; 400 for body.",
+      "Square pictogram tiles (blue, 8px corners) pair an icon with a word.",
+      "Light and dark sets share structure; only surfaces and ink swap.",
+      "The palette holds inside Home Assistant; only light or dark follows HA's theme."
+    ],
+    "rules": [
+      {
+        "name": "The One Yellow Rule",
+        "body": "Signal Yellow marks Print and the sign's edge, nothing else. A second yellow element tells the eye there are two things to do.",
+        "section": "colors"
+      },
+      {
+        "name": "The White Label Rule",
+        "body": "The label preview is a server-rendered black-on-white image and always sits on white, in dark mode too. It is the printout, not part of the palette; never tint, invert or theme it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Palette Stays Rule",
+        "body": "Inside Home Assistant the signage palette holds; only light or dark follows the HA theme. HA's primary or accent colour never replaces Sign Blue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sign Weight Rule",
+        "body": "Anything that names a thing (app name, headings, chip names, the roll name, Print) is 700 or 800. Controls are 600. Body is 400. Never use weight below 400 or above 800.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Count Rule",
+        "body": "Counts and measurements (copies, slider outputs) use tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Raised Sign Rule",
+        "body": "Only the sign panel has a resting shadow. Templates, fields and lists stay flat and use lines.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep Signal Yellow to Print and the sign panel's edge (The One Yellow Rule).",
+      "**Do** show the label preview on white in both light and dark.",
+      "**Do** pair a pictogram with a word in a square Sign Blue tile when a thing has an icon.",
+      "**Do** set names, headings and Print at 700 to 800 in Hanken Grotesk.",
+      "**Do** keep tap targets at 44px or more and inputs at 16px or more.",
+      "**Do** define every new colour in both the light and the dark set, and use the custom properties rather than literal values.",
+      "**Do** honour reduced motion: every transition and animation switches off."
+    ],
+    "donts": [
+      "**Don't** add a second yellow element, a yellow heading or a yellow badge.",
+      "**Don't** take Home Assistant's primary or accent colour for the band or selection; the palette holds inside HA.",
+      "**Don't** tint, invert or recolour the label preview.",
+      "**Don't** give chips, fields or panels a resting shadow; only the sign is raised.",
+      "**Don't** build a toolbar of small icon buttons or a grey settings form around the label.",
+      "**Don't** add gradients, glass or decorative illustration."
+    ]
+  }
+}
