@@ -34,7 +34,7 @@ Since 18 Dec Label Studio on cc1 gives a scriptable print path to the DYMO (`/ap
   Mobile Paketmarke prints at the Packstation from a QR code (Casey, 18 Dec 2026).
 
 ## Slices
-- [ ] 1. Batch print: load a CSV (one row per label) into a saved template's fields, preview every label, print them all in one run - blocked by nothing
+- [x] 1. Batch print: load a CSV (one row per label) into a saved template's fields, preview every label, print them all in one run - blocked by nothing
 - [ ] 2. Saved lists: keep named lists in the app (e.g. Christmas cards) to tick off and reprint next year - blocked by 1
 - [ ] 3. Contacts as a source: pick a Contacts group instead of a CSV, if that is where the list lives - blocked by 1
 
