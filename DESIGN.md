@@ -56,6 +56,19 @@ typography:
     fontFamily: "Hanken Grotesk, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif"
     fontSize: "13px"
     fontWeight: 700
+  mono:
+    fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace"
+    fontSize: "13px"
+    fontWeight: 400
+  icon-small:
+    fontFamily: "mdi"
+    fontSize: "16px"
+  icon:
+    fontFamily: "mdi"
+    fontSize: "20px"
+  icon-large:
+    fontFamily: "mdi"
+    fontSize: "24px"
 rounded:
   label: "4px"
   tile: "8px"
@@ -194,6 +207,7 @@ Applied by `:root.dark` (Home Assistant dark theme) and by `prefers-color-scheme
 
 **Interface Font:** Hanken Grotesk (variable, 400 to 800, bundled as two woff2 subsets served at `webfont/hanken-latin` and `webfont/hanken-latin-ext`), falling back to the system UI stack.
 **Mono:** `ui-monospace, SFMono-Regular, Menlo` at 13px, only for template placeholders in the Home Assistant help.
+**Icons:** Material Design Icons, the webfont the app serves as `mdi`, in three sizes: 16px in the template delete badge, 20px beside text (segments, chevrons, links, dialog buttons, the copies stepper), 24px standing alone (band buttons, Print, pictogram tiles).
 
 **Character:** A plain, slightly warm grotesque that goes from quiet body text to heavy sign lettering on one axis. Weight, not size, carries the hierarchy: sizes stay between 13 and 25px.
 
@@ -203,7 +217,7 @@ Applied by `:root.dark` (Home Assistant dark theme) and by `prefers-color-scheme
 - **Title** (800, 19px, -0.01em): the app name in the band.
 - **Action** (800, 18px): the Print button. The label text area is 18px at 600 so typing feels like setting the sign.
 - **Body** (400 to 700, 16px, 1.45): everything else. Controls, tabs and segments at 600; row keys, chip names and links at 700; active tab and segment at 800. 16px is also the floor for inputs so iOS does not zoom.
-- **Body Small** (500, 15px): notes, hints, roll subtitle, help panels. 14px for list sizes and batch captions.
+- **Body Small** (500, 15px): notes, hints, roll subtitle, help panels, list sizes, batch captions and preview errors.
 - **Label** (700, 13px): the caption inside stacked dialog fields.
 
 ### Named Rules

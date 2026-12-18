@@ -352,11 +352,27 @@
       },
       "body-small": {
         "displayName": "Body Small",
-        "purpose": "Notes, hints, roll subtitle."
+        "purpose": "Notes, hints, roll subtitle, list sizes, batch captions, preview errors."
       },
       "label": {
         "displayName": "Label",
         "purpose": "Captions inside dialog fields."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Template placeholders in the Home Assistant help, 13px."
+      },
+      "icon-small": {
+        "displayName": "Icon Small",
+        "purpose": "Material Design Icons at 16px: the template delete badge."
+      },
+      "icon": {
+        "displayName": "Icon",
+        "purpose": "Material Design Icons at 20px beside text: segments, chevrons, links, dialog buttons, stepper."
+      },
+      "icon-large": {
+        "displayName": "Icon Large",
+        "purpose": "Material Design Icons at 24px standing alone: band buttons, Print, pictogram tiles."
       }
     },
     "shadows": [
