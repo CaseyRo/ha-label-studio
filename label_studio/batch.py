@@ -103,11 +103,32 @@ def _fill(text: str, row: dict) -> tuple[str, bool]:
     return "\n".join(lines), used
 
 
+def _fill_rich(rich: list, row: dict) -> tuple[list, bool]:
+    """``_fill`` for styled text: placeholders are filled inside each run, keeping its style.
+
+    shortcut: a placeholder styled in two parts is not filled; style it as a whole.
+    """
+    keys = {key.lower(): value for key, value in row.items()}
+    used = False
+    lines = []
+    for line in rich:
+        runs = [run for run in line if isinstance(run, dict)] if isinstance(line, list) else []
+        if not any(PLACEHOLDER.search(str(run.get("text", ""))) for run in runs):
+            lines.append(line)
+            continue
+        filled = [{**run, "text": PLACEHOLDER.sub(lambda m: keys.get(m.group(1).strip().lower(), m.group(0)), str(run.get("text", "")))} for run in runs]
+        found = any(m.group(1).strip().lower() in keys for run in runs for m in PLACEHOLDER.finditer(str(run.get("text", ""))))
+        used = used or found
+        if not found or "".join(run["text"] for run in filled).strip():
+            lines.append(filled)
+    return lines, used
+
+
 def label_for_row(label: dict, row: dict) -> dict:
     """The label with this row filled in.
 
-    With {Column} placeholders in any field (text, QR code, icon, ...), those are filled; without
-    any, the row's values become the text, one per line.
+    With {Column} placeholders in any field (text, styled text, QR code, icon, ...), those are
+    filled; without any, the row's values become the text, one per line.
     """
     result = dict(label)
     used = False
@@ -115,8 +136,13 @@ def label_for_row(label: dict, row: dict) -> dict:
         if isinstance(value, str):
             result[field], found = _fill(value, row)
             used = used or found
+    if isinstance(label.get("rich"), list):
+        result["rich"], found = _fill_rich(label["rich"], row)
+        used = used or found
     if not used:
         result["text"] = "\n".join(value for value in row.values() if value)
+        # The row's values are plain text.
+        result.pop("rich", None)
     return result
 
 

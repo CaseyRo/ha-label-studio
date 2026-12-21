@@ -211,6 +211,18 @@ textarea.field-text,input.field-text{display:block;width:100%;border:1px solid v
 .field-text:hover{border-color:var(--ink-2)}
 textarea.field-text{min-height:112px;padding:14px 16px;font-size:18px;font-weight:600;line-height:1.4;resize:vertical}
 input.field-text{height:56px;padding:0 16px;font-size:16px}
+/* The text editor: words keep the size, weight and font they get on the label. */
+.rich-text{display:block;width:100%;min-height:112px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);
+  font-size:18px;font-weight:600;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;cursor:text;-webkit-user-select:text;user-select:text}
+.rich-text:empty::before{content:attr(data-placeholder);color:var(--placeholder);font-weight:500;pointer-events:none}
+.rich-text:hover{border-color:var(--ink-2)}
+.rich-text:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.style-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.style-bar .seg{flex:2 1 176px}
+.style-bar .control{flex:1 1 120px}
+.style-toggle{width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:18px;font-weight:800;cursor:pointer}
+.style-toggle:hover{border-color:var(--ink-2)}
+.style-toggle[aria-pressed=true]{background:var(--sel);color:var(--on-sel);border-color:var(--sel)}
 .field-text::placeholder{color:var(--placeholder);font-weight:500}
 .field-text:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
 
@@ -379,7 +391,16 @@ dialog .hint{font-size:16px;color:var(--ink-2);margin:10px 2px 0}
 
     <div class="panel-stack" id="tab-text" role="tabpanel" aria-label="Text">
       <div>
-        <div><textarea class="field-text" id="text" aria-label="Label text" placeholder="Type the label text. One line per row; long lines wrap."></textarea></div>
+        <div class="style-bar" role="toolbar" aria-label="Style of the selected words">
+          <div class="seg" id="word-size" role="group" aria-label="Size of the selected words">
+            <button type="button" data-size="s" aria-label="Small">S</button><button type="button" data-size="m" aria-label="Normal">M</button><button type="button" data-size="l" aria-label="Large">L</button><button type="button" data-size="xl" aria-label="Extra large">XL</button>
+          </div>
+          <button type="button" class="style-toggle" id="word-bold" aria-pressed="false" aria-label="Bold">B</button>
+          <span class="control select"><select id="word-font" aria-label="Font of the selected words"><option value="">Label font</option>{% for id, name in fonts.items() %}<option value="{{ id }}">{{ name }}</option>{% endfor %}</select></span>
+        </div>
+        <div class="rich-text" id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Label text" spellcheck="false"
+          data-placeholder="Type the label text. One line per row; long lines wrap. Select words, or tap one, to change their size, weight and font."></div>
+        <input type="hidden" id="text">
         <details class="hint-panel" id="ha-templates" hidden>
           <summary><span class="mdi">&#xF0169;</span>Use Home Assistant templates</summary>
           <div class="panel">
@@ -543,6 +564,9 @@ function dateValue() {
 }
 function value() {
   const label = {...Object.fromEntries(fields.map(id => [id, $(id).value])), date: dateValue()};
+  // Styled words go along as rich text; without any styling the label is plain text.
+  const rich = richValue();
+  if (rich) label.rich = rich;
   // Only the chosen image is part of the label.
   if (label.graphic !== 'icon') label.icon = '';
   if (label.graphic !== 'qr') label.qr = '';
@@ -594,12 +618,223 @@ async function refresh() {
 function queueRefresh() { clearTimeout(previewTimer); previewTimer = setTimeout(refresh, 250); }
 [...fields, 'date_mode', 'date_fixed'].forEach(id => $(id).addEventListener('input', queueRefresh));
 
+// The text editor (COS-826). Its content is read as lines of characters, each with the style
+// it was given: size (s, m, l, xl), font and bold; a missing key means the label's own setting.
+const editor = $('editor');
+const STYLE_KEYS = ['size', 'font', 'bold'];
+const SIZE_EM = {s: .6, m: 1, l: 1.4, xl: 2};
+const FONT_CSS = {roboto: 'Roboto, "Helvetica Neue", Arial, sans-serif', 'roboto-condensed': '"Roboto Condensed", "Arial Narrow", sans-serif',
+  'dejavu-sans': '"DejaVu Sans", Verdana, sans-serif', 'dejavu-serif': '"DejaVu Serif", Georgia, serif', 'dejavu-mono': '"DejaVu Sans Mono", Menlo, monospace'};
+let savedRange = null;  // the selection as [start, end] in the editor's text, kept while a control has focus
+
+function styleOf(el) {
+  const style = {};
+  if (/^(B|STRONG)$/.test(el.nodeName)) style.bold = true;
+  for (const key of STYLE_KEYS) if (el.dataset && el.dataset[key] !== undefined) style[key] = key === 'bold' ? el.dataset.bold === 'true' : el.dataset[key];
+  return style;
+}
+
+// Lines of [character, style]; a block (div) starts a line, a <br> or newline ends one.
+function readLines(root) {
+  const lines = [];
+  let line = null;
+  const walk = (node, style) => {
+    for (const child of node.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        for (const ch of child.data) {
+          if (ch === '\r') continue;
+          if (!line) lines.push(line = []);
+          if (ch === '\n') line = null;
+          else line.push([ch === '\u00a0' ? ' ' : ch, style]);
+        }
+      } else if (child.nodeName === 'BR') {
+        if (!line) lines.push(line = []);
+        line = null;
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        const block = /^(DIV|P|LI)$/.test(child.nodeName);
+        if (block) lines.push(line = []);
+        walk(child, {...style, ...styleOf(child)});
+        if (block) line = null;
+      }
+    }
+  };
+  walk(root, {});
+  return lines;
+}
+
+function withStyle(style, key, value) {
+  const result = {...style};
+  if ((key === 'size' && value === 'm') || (key === 'font' && !value)) delete result[key];
+  else result[key] = value;
+  return result;
+}
+
+// A line's characters as runs: {text, size?, font?, bold?}.
+function toRuns(chars) {
+  const runs = [];
+  for (const [ch, style] of chars) {
+    const clean = Object.fromEntries(STYLE_KEYS.filter(key => style[key] !== undefined && !(key === 'size' && style[key] === 'm')).map(key => [key, style[key]]));
+    const last = runs.at(-1);
+    if (last && STYLE_KEYS.every(key => last[key] === clean[key])) last.text += ch;
+    else runs.push({text: ch, ...clean});
+  }
+  return runs;
+}
+
+function renderLines(lines) {
+  editor.replaceChildren(...lines.map(chars => {
+    const div = document.createElement('div');
+    const runs = toRuns(chars);
+    if (!runs.length) div.append(document.createElement('br'));
+    for (const run of runs) {
+      const span = Object.assign(document.createElement('span'), {textContent: run.text});
+      for (const key of STYLE_KEYS) if (run[key] !== undefined) span.dataset[key] = String(run[key]);
+      if (run.size) span.style.fontSize = SIZE_EM[run.size] + 'em';
+      if (run.font) span.style.fontFamily = FONT_CSS[run.font] || '';
+      if (run.bold !== undefined) span.style.fontWeight = run.bold ? 800 : 400;
+      div.append(span);
+    }
+    return div;
+  }));
+}
+
+// The label text as rich text, or null when no word has a style of its own.
+function richValue() {
+  const lines = readLines(editor).map(toRuns);
+  return lines.some(runs => runs.some(run => STYLE_KEYS.some(key => key in run))) ? lines : null;
+}
+
+function syncText() {
+  $('text').value = readLines(editor).map(chars => chars.map(([ch]) => ch).join('')).join('\n');
+}
+
+// Load a label: its rich text when it has one, else its plain text.
+function setEditor(rich, text) {
+  const runsToChars = runs => (Array.isArray(runs) ? runs : []).filter(run => run && typeof run.text === 'string')
+    .flatMap(run => [...run.text].map(ch => [ch, Object.fromEntries(STYLE_KEYS.filter(key => run[key] !== undefined).map(key => [key, run[key]]))]));
+  renderLines(Array.isArray(rich) && rich.length ? rich.map(runsToChars) : (text || '').split('\n').map(line => [...line].map(ch => [ch, {}])));
+  if (!editor.textContent && editor.children.length === 1) editor.replaceChildren();  // show the placeholder
+  syncText();
+  savedRange = null;
+  showWordStyle();
+}
+
+// Positions in the editor's text: lines count their characters plus one for each line break.
+function offsetOf(node, offset) {
+  const range = document.createRange();
+  range.setStart(editor, 0);
+  range.setEnd(node, offset);
+  const lines = readLines(range.cloneContents());
+  return lines.reduce((sum, line) => sum + line.length, 0) + Math.max(0, lines.length - 1);
+}
+
+function pointAt(offset) {
+  for (const div of editor.children) {
+    const length = div.textContent.length;
+    if (offset <= length) {
+      for (const span of div.querySelectorAll('span')) {
+        if (offset <= span.firstChild.length) return [span.firstChild, offset];
+        offset -= span.firstChild.length;
+      }
+      return [div, 0];
+    }
+    offset -= length + 1;
+  }
+  return [editor, editor.childNodes.length];
+}
+
+function select(start, end) {
+  // pointAt reads the editor as renderLines writes it; what the browser typed is rewritten first.
+  if ([...editor.childNodes].some(node => node.nodeName !== 'DIV')) renderLines(readLines(editor));
+  const range = document.createRange();
+  range.setStart(...pointAt(start));
+  range.setEnd(...pointAt(end));
+  const selection = getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+
+// The characters a style applies to: the selection, or the word at the cursor.
+function target() {
+  const chars = readLines(editor).flatMap((line, index) => index ? [null, ...line] : line);
+  if (!savedRange) return {chars, start: 0, end: 0};
+  let [start, end] = savedRange;
+  if (start === end) {
+    const word = i => chars[i] && chars[i][0].trim();
+    while (start > 0 && word(start - 1)) start--;
+    while (end < chars.length && word(end)) end++;
+  }
+  return {chars, start, end};
+}
+
+function applyStyle(key, value) {
+  const {chars, start, end} = target();
+  const picked = chars.slice(start, end).filter(c => c && c[0].trim());
+  if (!picked.length) { toast('Select words first, or tap one', true); return; }
+  if (key === 'bold') value = !picked.every(([, style]) => style.bold ?? $('weight').value === 'bold');
+  for (let i = start; i < end; i++) if (chars[i]) chars[i] = [chars[i][0], withStyle(chars[i][1], key, value)];
+  const lines = [[]];
+  for (const c of chars) c ? lines.at(-1).push(c) : lines.push([]);
+  renderLines(lines);
+  select(start, end);
+  savedRange = [start, end];
+  syncText();
+  showWordStyle();
+  queueRefresh();
+}
+
+// The style bar shows the style of the selected words where they share one.
+function showWordStyle() {
+  const {chars, start, end} = target();
+  const picked = chars.slice(start, end).filter(c => c && c[0].trim()).map(([, style]) => style);
+  const shared = key => picked.length && picked.every(style => style[key] === picked[0][key]) ? picked[0][key] : null;
+  const size = picked.length ? (shared('size') === null ? null : picked[0].size || 'm') : null;
+  document.querySelectorAll('#word-size button').forEach(button => {
+    button.classList.toggle('active', button.dataset.size === size);
+    button.setAttribute('aria-pressed', button.dataset.size === size);
+  });
+  $('word-bold').setAttribute('aria-pressed', picked.length > 0 && picked.every(style => style.bold ?? $('weight').value === 'bold'));
+  $('word-font').value = shared('font') || '';
+}
+
+// The editor shows the label's own font and weight; styled words show theirs.
+function showLabelStyle() {
+  editor.style.fontFamily = FONT_CSS[$('font').value] || '';
+  editor.style.fontWeight = $('weight').value === 'bold' ? 800 : 400;
+  showWordStyle();
+}
+
+document.addEventListener('selectionchange', () => {
+  const selection = getSelection();
+  if (!selection.rangeCount || !editor.contains(selection.anchorNode)) return;
+  const range = selection.getRangeAt(0);
+  savedRange = [offsetOf(range.startContainer, range.startOffset), offsetOf(range.endContainer, range.endOffset)];
+  showWordStyle();
+});
+editor.addEventListener('input', () => { syncText(); queueRefresh(); });
+// Only plain text comes in; the style bar gives it its style.
+editor.addEventListener('paste', event => {
+  event.preventDefault();
+  document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));
+});
+editor.addEventListener('drop', event => event.preventDefault());
+editor.addEventListener('keydown', event => {
+  if (!(event.metaKey || event.ctrlKey) || !['b', 'i', 'u'].includes(event.key.toLowerCase())) return;
+  event.preventDefault();
+  if (event.key.toLowerCase() === 'b') applyStyle('bold');
+});
+// Buttons keep the selection: pressing them does not take the focus from the editor.
+document.querySelectorAll('.style-bar button').forEach(button => button.addEventListener('pointerdown', event => event.preventDefault()));
+document.querySelectorAll('#word-size button').forEach(button => button.addEventListener('click', () => applyStyle('size', button.dataset.size)));
+$('word-bold').addEventListener('click', () => applyStyle('bold'));
+$('word-font').addEventListener('change', () => applyStyle('font', $('word-font').value));
+$('font').addEventListener('input', showLabelStyle);
+
 // Home Assistant template examples insert themselves at the cursor.
 document.querySelectorAll('.example').forEach(button => button.addEventListener('click', () => {
-  const text = $('text');
-  text.setRangeText(button.dataset.insert, text.selectionStart, text.selectionEnd, 'end');
-  text.focus();
-  queueRefresh();
+  editor.focus();
+  if (savedRange) select(...savedRange);
+  document.execCommand('insertText', false, button.dataset.insert);
 }));
 
 // Tabs
@@ -633,6 +868,7 @@ function syncSegments() {
     button.classList.toggle('active', on);
     button.setAttribute('aria-pressed', on);
   }));
+  showLabelStyle();
 }
 document.querySelectorAll('.seg[data-for] button').forEach(button => button.addEventListener('click', () => {
   $(button.parentElement.dataset.for).value = button.dataset.value;
@@ -918,6 +1154,7 @@ function loadTemplate(t) {
     const v = t[id] ?? FIELD_DEFAULTS[id];
     if (v !== undefined) $(id).value = v;
   });
+  setEditor(t.rich, t.text);
   setLabelSize(t.label_size);
   setCopies($('copies').value);
   showSizes();

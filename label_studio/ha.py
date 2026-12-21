@@ -62,6 +62,13 @@ def resolve_templates(payload: dict) -> dict:
     for field in TEMPLATE_FIELDS:
         if has_template(resolved.get(field)):
             resolved[field] = render_template(resolved[field])
+    # Styled text: a template inside one run is filled in and keeps that run's style.
+    if isinstance(resolved.get("rich"), list):
+        resolved["rich"] = [
+            [{**run, "text": render_template(run["text"])} if isinstance(run, dict) and has_template(run.get("text")) else run for run in line]
+            if isinstance(line, list) else line
+            for line in resolved["rich"]
+        ]
     return resolved
 
 

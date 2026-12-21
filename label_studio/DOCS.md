@@ -108,6 +108,7 @@ A payload with `template` prints that template; any other fields override the te
 | `weight` | `bold` or `regular`. |
 | `align` | `left`, `center` or `right`. |
 | `text_size` | Font size in points; `0` or omitted for automatic. |
+| `rich` | Optional styled text, as the designer sends it: a list of lines, each a list of runs such as `{"text": "Keuken", "size": "s", "font": "dejavu-serif", "bold": false}`. `size` is `s`, `m`, `l` or `xl`, relative to `text_size`; a run without a key uses the label's setting. Used instead of `text` when present; send `text` alone and the label is plain. |
 | `language` | Hyphenation: `nl_NL`, `en_US`, `de_DE` or `fr`. |
 | `date` | `today` (filled in when printing), a date such as `2026-09-29`, or free text. |
 | `date_format` | `%d-%m-%Y`, `%d/%m/%Y`, `%Y-%m-%d`, `%d %b %Y` or `%a %d %b`. |

@@ -141,6 +141,8 @@ MAX_SPACING_MM = 10.0
 MARGIN = mm(MARGIN_MM)
 MIN_TEXT_SIZE = 14
 DATE_SCALE = 0.6
+# Sizes a word can be given in rich text, relative to the label's text size (automatic or set).
+TEXT_STEPS = {"s": 0.6, "m": 1.0, "l": 1.4, "xl": 2.0}
 # strftime pattern -> example shown in the web UI.
 DATE_FORMATS = {
     "%d-%m-%Y": "29-09-2026",
@@ -385,10 +387,134 @@ class Line:
     font: ImageFont.ImageFont
     # Extra space above the first line of each new paragraph.
     space_before: int = 0
+    # Further pieces in other fonts after ``text``; empty for a line in one font.
+    more: tuple[tuple[str, ImageFont.ImageFont], ...] = ()
+
+    @classmethod
+    def of(cls, segments, space_before: int = 0) -> "Line":
+        (text, font), *more = segments
+        return cls(text, font, space_before, tuple(more))
+
+    @property
+    def segments(self) -> list[tuple[str, ImageFont.ImageFont]]:
+        return [(self.text, self.font), *self.more]
+
+    @property
+    def ascent(self) -> int:
+        return max(font.getmetrics()[0] for _, font in self.segments)
 
     @property
     def height(self) -> int:
-        return self.space_before + _line_height(self.font)
+        return self.space_before + self.ascent + max(font.getmetrics()[1] for _, font in self.segments)
+
+    @property
+    def width(self) -> float:
+        return sum(font.getlength(text) for text, font in self.segments)
+
+
+@dataclass(frozen=True)
+class Run:
+    """A piece of rich text: its size step and, when set, its own font family and weight."""
+
+    text: str
+    scale: float = 1.0
+    family: str | None = None
+    bold: bool | None = None
+
+
+def parse_rich(rich) -> list[tuple[Run, ...]] | None:
+    """Rich text from a request: lines of runs such as {"text": "Keuken", "size": "s", "font": "roboto", "bold": false}.
+
+    Anything else in the request is ignored; None when there is no usable rich text.
+    """
+    if not isinstance(rich, list):
+        return None
+    lines = []
+    for line in rich:
+        runs = []
+        for run in line if isinstance(line, list) else []:
+            if isinstance(run, dict) and isinstance(run.get("text"), str) and run["text"]:
+                bold = run.get("bold")
+                runs.append(Run(
+                    run["text"],
+                    TEXT_STEPS.get(str(run.get("size", "m")).lower(), 1.0),
+                    run["font"] if isinstance(run.get("font"), str) and run["font"] in FONT_FAMILIES else None,
+                    bold if isinstance(bold, bool) else None,
+                ))
+        lines.append(tuple(runs))
+    return lines if any(lines) else None
+
+
+def _words(pieces: list[tuple[str, ImageFont.ImageFont]]) -> list[tuple[tuple[str, ImageFont.ImageFont], ...]]:
+    """Split styled pieces into words; a word styled in parts keeps its pieces."""
+    words, word = [], []
+    for text, font in pieces:
+        for part in re.split(r"(\s+)", text):
+            if not part:
+                continue
+            if part.isspace():
+                if word:
+                    words.append(tuple(word))
+                word = []
+            elif word and word[-1][1] is font:
+                word[-1] = (word[-1][0] + part, font)
+            else:
+                word.append((part, font))
+    if word:
+        words.append(tuple(word))
+    return words
+
+
+def _segments(words) -> list[tuple[str, ImageFont.ImageFont]]:
+    """Join words into as few pieces as their fonts allow; a space between two sizes is the narrower one."""
+    segments: list[tuple[str, ImageFont.ImageFont]] = []
+    for word in words:
+        for index, (text, font) in enumerate(word):
+            if index == 0 and segments:
+                before = segments[-1][1]
+                if before.getlength(" ") <= font.getlength(" "):
+                    segments[-1] = (segments[-1][0] + " ", before)
+                else:
+                    text = " " + text
+            if segments and segments[-1][1] is font:
+                segments[-1] = (segments[-1][0] + text, font)
+            else:
+                segments.append((text, font))
+    return segments
+
+
+def _width(words) -> float:
+    return sum(font.getlength(text) for text, font in _segments(words))
+
+
+def _wrap_words(words, width: int, hyphenate: bool, language: str) -> list[list]:
+    """``_wrap`` for words in several fonts. shortcut: a word styled in parts is never hyphenated; split it into styles per whole word if that matters."""
+    lines: list[list] = []
+    current: list = []
+    for word in words:
+        if _width(current + [word]) <= width:
+            current.append(word)
+            continue
+        if hyphenate and len(word) == 1 and _width([word]) > width:
+            text, font = word[0]
+            room = width - _width(current) - font.getlength(" ")
+            split = _split_word(text, font, room, language) if current else None
+            if split:
+                lines.append(current + [((split[0], font),)])
+                text = split[1]
+            elif current:
+                lines.append(current)
+            while font.getlength(text) > width and len(text) > 1:
+                head, text = _split_word(text, font, width, language) or _force_split(text, font, width)
+                lines.append([((head, font),)])
+            current = [((text, font),)]
+            continue
+        if current:
+            lines.append(current)
+        current = [word]
+    if current:
+        lines.append(current)
+    return lines
 
 
 @dataclass(frozen=True)
@@ -398,18 +524,34 @@ class TextStyle:
     language: str = DEFAULT_LANGUAGE
 
 
-def _set_text(paragraphs: list[tuple[str, float]], size: int, width: int, style: TextStyle, hyphenate: bool) -> list[Line]:
+def _set_text(paragraphs: list[tuple[str | tuple[Run, ...], float]], size: int, width: int, style: TextStyle, hyphenate: bool) -> list[Line]:
+    """Set paragraphs of plain text or rich runs, each at its scale of ``size``."""
     lines: list[Line] = []
-    for text, scale in paragraphs:
-        font = _text_font(style.family, style.bold, max(MIN_TEXT_SIZE, round(size * scale)))
-        space = round(_line_height(font) * PARAGRAPH_SPACING) if lines else 0
-        for index, line in enumerate(_wrap(text, font, width, hyphenate, style.language)):
-            lines.append(Line(line, font, space if index == 0 else 0))
+    for content, scale in paragraphs:
+        if isinstance(content, str):
+            text, font = content, _text_font(style.family, style.bold, max(MIN_TEXT_SIZE, round(size * scale)))
+        else:
+            pieces = [(run.text, _text_font(
+                run.family or style.family,
+                style.bold if run.bold is None else run.bold,
+                max(MIN_TEXT_SIZE, round(size * scale * run.scale)),
+            )) for run in content]
+            fonts = {id(font): font for _, font in pieces}
+            # Rich text in one style is set exactly as plain text.
+            text, font = ("".join(text for text, _ in pieces), pieces[0][1]) if len(fonts) == 1 else (None, None)
+        if text is not None:
+            space = round(_line_height(font) * PARAGRAPH_SPACING) if lines else 0
+            for index, line in enumerate(_wrap(text, font, width, hyphenate, style.language)):
+                lines.append(Line(line, font, space if index == 0 else 0))
+            continue
+        space = round(max(_line_height(font) for font in fonts.values()) * PARAGRAPH_SPACING) if lines else 0
+        for index, words in enumerate(_wrap_words(_words(pieces), width, hyphenate, style.language)):
+            lines.append(Line.of(_segments(words), space if index == 0 else 0))
     return lines
 
 
 def _fits(lines: list[Line], width: int, height: int) -> bool:
-    return sum(line.height for line in lines) <= height and all(line.font.getlength(line.text) <= width for line in lines)
+    return sum(line.height for line in lines) <= height and all(line.width <= width for line in lines)
 
 
 def _largest_fit(paragraphs, width: int, height: int, style: TextStyle, hyphenate: bool, cap: int) -> tuple[int, list[Line]] | None:
@@ -455,7 +597,9 @@ def _layout_text(paragraphs: list[tuple[str, float]], width: int, height: int, s
         used += line.height
     if kept:
         last = kept[-1]
-        kept[-1] = Line(_ellipsize(last.text, last.font, width), last.font, last.space_before)
+        *head, (text, font) = last.segments
+        room = width - sum(piece_font.getlength(piece) for piece, piece_font in head)
+        kept[-1] = Line.of([*head, (_ellipsize(text, font, room), font)], last.space_before)
     return kept
 
 
@@ -467,16 +611,23 @@ def _text_tile(lines: list[Line], width: int, height: int, align: str, y: int | 
         y = (height - sum(line.height for line in lines)) // 2
     for line in lines:
         y += line.space_before
-        free = width - line.font.getlength(line.text)
+        free = width - line.width
         x = {"center": free / 2, "right": free}.get(align, 0)
-        draw.text((x, y), line.text, font=line.font, fill=0, anchor="la")
-        y += _line_height(line.font)
+        if not line.more:
+            draw.text((x, y), line.text, font=line.font, fill=0, anchor="la")
+        else:
+            # Pieces in different sizes share one baseline.
+            baseline = y + line.ascent
+            for text, font in line.segments:
+                draw.text((x, baseline), text, font=font, fill=0, anchor="ls")
+                x += font.getlength(text)
+        y += line.height - line.space_before
     return tile
 
 
 def render_label(
     *,
-    lines: Iterable[str],
+    lines: Iterable[str | tuple[Run, ...]],
     label_size: str = DEFAULT_LABEL_SIZE,
     icon: str | None = None,
     emoji: str | None = None,
@@ -500,6 +651,7 @@ def render_label(
     (around the icon and QR code), ``text_margin`` (around the text) and ``gap``
     (between them) are in mm. A label shows either an icon or, without one, a QR
     code, placed at ``image_position`` (left, right, top or bottom) relative to the text.
+    A line is plain text, or rich text as runs (see ``parse_rich``).
     """
     try:
         label = LABEL_SIZES[label_size]
@@ -508,7 +660,11 @@ def render_label(
     width, height = _printable_size(label)
 
     image = Image.new("1", (width, height), 255)
-    paragraphs = [(str(line).strip(), 1.0) for line in lines if line is not None and str(line).strip()]
+    paragraphs = [
+        (line, 1.0) if isinstance(line, tuple) else (str(line).strip(), 1.0)
+        for line in lines
+        if line is not None and (any(run.text.strip() for run in line) if isinstance(line, tuple) else str(line).strip())
+    ]
     if date_text:
         paragraphs.append((str(date_text), DATE_SCALE if paragraphs else 1.0))
     icon = (icon or emoji or "").strip()
@@ -762,8 +918,9 @@ def render_request(request: dict) -> Image.Image:
         qr = None
     elif graphic == "":
         icon = qr = None
+    # Rich text, when the designer sent it, wins over the plain text that goes along with it.
     return render_label(
-        lines=str(request.get("text") or "").splitlines(),
+        lines=parse_rich(request.get("rich")) or str(request.get("text") or "").splitlines(),
         label_size=request.get("label_size") or DEFAULT_LABEL_SIZE,
         icon=icon,
         date_text=date_text,

@@ -103,7 +103,11 @@ def print_request(payload: dict) -> str:
         if template is None:
             raise ValueError(f"Unknown template: {name}")
         # Fields sent along with the template name override the saved ones.
-        payload = {**template, **{key: value for key, value in payload.items() if key != "template"}}
+        overrides = {key: value for key, value in payload.items() if key != "template"}
+        payload = {**template, **overrides}
+        # A plain text sent along (a button, an automation) replaces the template's styled text too.
+        if "text" in overrides and "rich" not in overrides:
+            payload.pop("rich", None)
     image = render_request(ha.resolve_templates(payload))
     settings = _settings()
     copies = int(payload.get("copies") or 1)
