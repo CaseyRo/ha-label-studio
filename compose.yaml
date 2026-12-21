@@ -6,7 +6,7 @@
 # dymo_forward.py, since Docker on macOS can't see USB.
 services:
   label-studio:
-    image: ha-label-studio:1.3.0
+    image: ha-label-studio:1.4.0
     build: https://github.com/CaseyRo/ha-label-studio.git#casey/ios-redesign:label_studio
     container_name: label-studio
     restart: unless-stopped
