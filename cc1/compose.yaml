@@ -1,0 +1,21 @@
+# Label Studio on cc1, without Home Assistant: Casey's fork CaseyRo/ha-label-studio, built from its
+# branch casey/ios-redesign on GitHub (the Dutch signage look, 18 Dec 2026). The fork's main stays the head
+# of the open upstream PR madeby0203/ha-label-studio#1; once that is decided the look moves to main and
+# this goes back to main. Update: docker compose build --pull && docker compose up -d.
+# Designer: http://cc1.local:8099 at home, http://cc1:8099 over Tailscale. Prints on cc1's DYMO LabelWriter 450 through
+# dymo_forward.py, since Docker on macOS can't see USB.
+services:
+  label-studio:
+    image: ha-label-studio:1.4.0
+    build: https://github.com/CaseyRo/ha-label-studio.git#casey/ios-redesign:label_studio
+    container_name: label-studio
+    restart: unless-stopped
+    # Keep the forwarder alive: if nothing reads the pipe, a print waits forever.
+    command: ["sh", "-c", "(while :; do python3 /dymo_forward.py; sleep 2; done) & exec /app/run.sh"]
+    environment:
+      TZ: Europe/Berlin
+    ports:
+      - "8099:8099"  # LAN, Tailscale and localhost; no login on the app (Casey's OK, 20 Dec 2026)
+    volumes:
+      - ./data:/data
+      - ./dymo_forward.py:/dymo_forward.py:ro
