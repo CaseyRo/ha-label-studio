@@ -203,9 +203,8 @@ def test_unusable_rich_text_falls_back_to_the_plain_text():
     plain = label_renderer.render_request({"text": "Melk"}).tobytes()
     for rich in ("Melk", [[]], [["x"]], [[{"text": 3}]], {"a": 1}, [[{"text": "", "font": ["x"]}]]):
         assert label_renderer.render_request({"text": "Melk", "rich": rich}).tobytes() == plain
-    assert label_renderer.render_request({"rich": [[{"text": "Melk", "font": ["x"], "size": {"a": 1}, "bold": "yes"}]]})
-    for rich in ():
-        assert label_renderer.render_request({"text": "Melk", "rich": rich}).tobytes() == plain
+    # Odd values in a run fall back to the label's settings.
+    assert label_renderer.render_request({"rich": [[{"text": "Melk", "font": ["x"], "size": {"a": 1}, "bold": "yes"}]]}).tobytes() == plain
 
 
 def test_mixed_sizes_keep_their_proportion_and_stay_inside_the_label():
