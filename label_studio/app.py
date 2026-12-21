@@ -112,6 +112,8 @@ def print_request(payload: dict) -> str:
     # Correct for where this printer puts this label type; the preview stays as designed.
     offset = settings["label_offsets"].get(label_size) or {}
     image = shift_image(image, offset.get("x", 0), offset.get("y", 0))
+    # Like DYMO's driver, send only what the printer reaches: it starts the label after the lead.
+    image = image.crop(LABEL_SIZES[label_size].printable_box)
     with _print_lock:
         try:
             make_printer(settings).print_image(image, copies, rotate)

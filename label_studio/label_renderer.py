@@ -36,11 +36,24 @@ class LabelSize:
     along: float
     # The page size keyword in DYMO's driver, used for the network printer.
     ppd: str
+    # What the printer cannot reach at the start and the end of the label in the feed
+    # direction, in points (the driver's ImageableArea). It starts each label after ``lead``.
+    lead: float = 0
+    trail: float = 0
 
     @property
     def feeds_along_width(self) -> bool:
         """True when the long side runs through the printer, so the image must be rotated."""
         return self.along > self.across
+
+    @property
+    def printable_box(self) -> tuple[int, int, int, int]:
+        """The part of the design the printer reaches, as a Pillow box in pixels."""
+        width, height = self.pixels
+        lead, trail = round(self.lead / 72 * DPI), round(self.trail / 72 * DPI)
+        if self.feeds_along_width:  # rotated for printing: the left edge goes through first
+            return lead, 0, width - trail, height
+        return 0, lead, width, height - trail
 
     @property
     def pixels(self) -> tuple[int, int]:
@@ -60,61 +73,61 @@ class LabelSize:
 # Every label DYMO's LabelWriter 400 driver knows, generated from its PPD (lw400.ppd);
 # duplicate aliases, continuous tape and banners are left out.
 LABEL_SIZES = {size.id: size for size in (
-    LabelSize("11351", "Jewelry Label", 153.6, 63.12, "w154h64"),
-    LabelSize("11352", "Return Address Int", 72, 153.12, "w72h154"),
-    LabelSize("11353", "Multi-Purpose", 72, 72, "w72h72"),
-    LabelSize("11354", "Multi-Purpose", 162, 90, "w162h90"),
-    LabelSize("11355", "Multi-Purpose", 54, 144, "w54h144"),
-    LabelSize("11356", "White Name badge", 117.12, 252, "w118h252"),
-    LabelSize("14681", "CD/DVD Label", 166.32, 187.2, "w167h188"),
-    LabelSize("30252", "Address", 78.96, 252, "w79h252"),
-    LabelSize("30253", "Address (2 up)", 166.32, 252, "w167h252"),
-    LabelSize("30256", "Shipping", 166.56, 288, "w167h288"),
-    LabelSize("30258", "Diskette", 153.12, 198, "w154h198"),
-    LabelSize("30277", "File Folder (2 up)", 81.12, 247.44, "w82h248"),
-    LabelSize("30299", "Jewelry Label (2 up)", 153.6, 63.12, "w154h64.1"),
-    LabelSize("30320", "Address", 78.96, 252, "w79h252.1"),
-    LabelSize("30321", "Large Address", 101.28, 251.04, "w102h252"),
-    LabelSize("30323", "Shipping", 153.12, 285.84, "w154h286"),
-    LabelSize("30324", "Diskette", 153.12, 198, "w154h198.1"),
-    LabelSize("30325", "Video Spine", 54, 423.12, "w54h424"),
-    LabelSize("30326", "Video Top", 130.56, 220.56, "w131h221"),
-    LabelSize("30327", "File Folder", 56.4, 247.44, "w57h248"),
-    LabelSize("30330", "Return Address", 54, 144, "w54h144.1"),
-    LabelSize("30332", "1 in x 1 in", 72, 72, "w72h72.1"),
-    LabelSize("30333", "1/2 in x 1 in (2 up)", 72, 72, "w72h72.2"),
-    LabelSize("30334", "2-1/4 in x 1-1/4 in", 162, 90, "w162h90.1"),
-    LabelSize("30335", "1/2 in x 1/2 in (4 up)", 72.96, 85.44, "w73h86"),
-    LabelSize("30336", "1 in x 2-1/8 in", 72, 153.12, "w72h154.1"),
-    LabelSize("30337", "Audio Cassette", 117.12, 252, "w118h252.1"),
-    LabelSize("30339", "8mm Video (2 up)", 54, 202.56, "w54h203"),
-    LabelSize("30345", "3/4 in x 2-1/2 in", 54, 180, "w54h180"),
-    LabelSize("30346", "1/2 in x 1-7/8 in", 36, 135.12, "w36h136"),
-    LabelSize("30347", "1 in x 1-1/2 in", 72, 108, "w72h108"),
-    LabelSize("30348", "9/10 in x 1-1/4 in", 64.8, 90, "w65h90"),
-    LabelSize("30364", "Name Badge Label", 166.56, 288, "w167h288.1"),
-    LabelSize("30365", "Name Badge Card", 167.04, 252, "w168h252"),
-    LabelSize("30370", "Zip Disk", 144, 168.72, "w144h169"),
-    LabelSize("30373", "Price Tag Label", 70.32, 144, "w71h144"),
-    LabelSize("30374", "Appointment Card", 144, 252, "w144h252"),
-    LabelSize("30376", "Hanging File Insert", 79.2, 144, "w80h144"),
-    LabelSize("30383", "PC Postage 3-Part", 162, 504, "w162h504"),
-    LabelSize("30384", "PC Postage 2-Part", 166.56, 540, "w167h540"),
-    LabelSize("30387", "PC Postage EPS", 166.56, 756, "w167h756"),
-    LabelSize("30854", "CD Label", 166.32, 187.2, "w167h188.1"),
-    LabelSize("30856", "Badge Card Label", 175.44, 291.6, "w176h292"),
-    LabelSize("30857", "Badge Label", 166.56, 288, "w167h288.2"),
-    LabelSize("30886", "CD Label", 111.36, 126, "w112h126"),
-    LabelSize("99010", "Standard Address", 78.96, 252, "w79h252.2"),
-    LabelSize("99012", "Large Address", 101.28, 251.04, "w102h252.1"),
-    LabelSize("99014-name-badge-label", "Name Badge Label", 153.12, 285.84, "w154h286.1"),
-    LabelSize("99014-shipping", "Shipping", 153.12, 285.84, "w154h286.2"),
-    LabelSize("99015", "Diskette", 153.12, 198, "w154h198.2"),
-    LabelSize("99016-video-spine", "Video Spine", 62.4, 418.56, "w63h419"),
-    LabelSize("99016-video-top", "Video Top", 138.96, 220.56, "w139h221"),
-    LabelSize("99017", "Suspension File", 36, 144, "w36h144"),
-    LabelSize("99018", "Small Lever Arch", 107.76, 538.56, "w108h539"),
-    LabelSize("99019", "Large Lever Arch", 166.56, 538.56, "w167h539"),
+    LabelSize("11351", "Jewelry Label", 153.6, 63.12, "w154h64", 4.32, 4.32),
+    LabelSize("11352", "Return Address Int", 72, 153.12, "w72h154", 6.48, 4.32),
+    LabelSize("11353", "Multi-Purpose", 72, 72, "w72h72", 6.72, 4.32),
+    LabelSize("11354", "Multi-Purpose", 162, 90, "w162h90", 4.32, 4.32),
+    LabelSize("11355", "Multi-Purpose", 54, 144, "w54h144", 16.32, 4.32),
+    LabelSize("11356", "White Name badge", 117.12, 252, "w118h252", 16.56, 4.32),
+    LabelSize("14681", "CD/DVD Label", 166.32, 187.2, "w167h188", 16.8, 17.04),
+    LabelSize("30252", "Address", 78.96, 252, "w79h252", 16.56, 4.32),
+    LabelSize("30253", "Address (2 up)", 166.32, 252, "w167h252", 16.32, 4.32),
+    LabelSize("30256", "Shipping", 166.56, 288, "w167h288", 16.8, 4.32),
+    LabelSize("30258", "Diskette", 153.12, 198, "w154h198", 15.84, 4.32),
+    LabelSize("30277", "File Folder (2 up)", 81.12, 247.44, "w82h248", 14.4, 4.32),
+    LabelSize("30299", "Jewelry Label (2 up)", 153.6, 63.12, "w154h64.1", 4.32, 4.32),
+    LabelSize("30320", "Address", 78.96, 252, "w79h252.1", 16.56, 4.32),
+    LabelSize("30321", "Large Address", 101.28, 251.04, "w102h252", 16.08, 4.32),
+    LabelSize("30323", "Shipping", 153.12, 285.84, "w154h286", 15.36, 4.32),
+    LabelSize("30324", "Diskette", 153.12, 198, "w154h198.1", 15.84, 4.32),
+    LabelSize("30325", "Video Spine", 54, 423.12, "w54h424", 15.84, 4.32),
+    LabelSize("30326", "Video Top", 130.56, 220.56, "w131h221", 15.84, 4.32),
+    LabelSize("30327", "File Folder", 56.4, 247.44, "w57h248", 15.84, 4.32),
+    LabelSize("30330", "Return Address", 54, 144, "w54h144.1", 16.32, 4.32),
+    LabelSize("30332", "1 in x 1 in", 72, 72, "w72h72.1", 7.2, 4.32),
+    LabelSize("30333", "1/2 in x 1 in (2 up)", 72, 72, "w72h72.2", 6.72, 4.32),
+    LabelSize("30334", "2-1/4 in x 1-1/4 in", 162, 90, "w162h90.1", 4.32, 4.32),
+    LabelSize("30335", "1/2 in x 1/2 in (4 up)", 72.96, 85.44, "w73h86", 4.32, 4.32),
+    LabelSize("30336", "1 in x 2-1/8 in", 72, 153.12, "w72h154.1", 6.48, 4.32),
+    LabelSize("30337", "Audio Cassette", 117.12, 252, "w118h252.1", 16.56, 4.32),
+    LabelSize("30339", "8mm Video (2 up)", 54, 202.56, "w54h203", 15.84, 4.32),
+    LabelSize("30345", "3/4 in x 2-1/2 in", 54, 180, "w54h180", 16.32, 4.32),
+    LabelSize("30346", "1/2 in x 1-7/8 in", 36, 135.12, "w36h136", 16.32, 4.32),
+    LabelSize("30347", "1 in x 1-1/2 in", 72, 108, "w72h108", 16.32, 4.32),
+    LabelSize("30348", "9/10 in x 1-1/4 in", 64.8, 90, "w65h90", 16.32, 4.32),
+    LabelSize("30364", "Name Badge Label", 166.56, 288, "w167h288.1", 16.8, 4.32),
+    LabelSize("30365", "Name Badge Card", 167.04, 252, "w168h252", 26.88, 4.32),
+    LabelSize("30370", "Zip Disk", 144, 168.72, "w144h169", 15.84, 4.32),
+    LabelSize("30373", "Price Tag Label", 70.32, 144, "w71h144", 4.32, 85.44),
+    LabelSize("30374", "Appointment Card", 144, 252, "w144h252", 26.88, 4.32),
+    LabelSize("30376", "Hanging File Insert", 79.2, 144, "w80h144", 22.56, 4.32),
+    LabelSize("30383", "PC Postage 3-Part", 162, 504, "w162h504", 15.84, 4.32),
+    LabelSize("30384", "PC Postage 2-Part", 166.56, 540, "w167h540", 15.84, 4.32),
+    LabelSize("30387", "PC Postage EPS", 166.56, 756, "w167h756", 15.84, 4.32),
+    LabelSize("30854", "CD Label", 166.32, 187.2, "w167h188.1", 16.8, 17.04),
+    LabelSize("30856", "Badge Card Label", 175.44, 291.6, "w176h292", 26.88, 4.32),
+    LabelSize("30857", "Badge Label", 166.56, 288, "w167h288.2", 16.8, 4.32),
+    LabelSize("30886", "CD Label", 111.36, 126, "w112h126", 15.84, 18),
+    LabelSize("99010", "Standard Address", 78.96, 252, "w79h252.2", 16.56, 4.32),
+    LabelSize("99012", "Large Address", 101.28, 251.04, "w102h252.1", 16.08, 4.32),
+    LabelSize("99014-name-badge-label", "Name Badge Label", 153.12, 285.84, "w154h286.1", 15.36, 4.32),
+    LabelSize("99014-shipping", "Shipping", 153.12, 285.84, "w154h286.2", 15.36, 4.32),
+    LabelSize("99015", "Diskette", 153.12, 198, "w154h198.2", 15.84, 4.32),
+    LabelSize("99016-video-spine", "Video Spine", 62.4, 418.56, "w63h419", 16.32, 4.32),
+    LabelSize("99016-video-top", "Video Top", 138.96, 220.56, "w139h221", 16.08, 4.32),
+    LabelSize("99017", "Suspension File", 36, 144, "w36h144", 16.08, 4.32),
+    LabelSize("99018", "Small Lever Arch", 107.76, 538.56, "w108h539", 15.84, 4.32),
+    LabelSize("99019", "Large Lever Arch", 166.56, 538.56, "w167h539", 15.84, 4.32),
 )}
 DEFAULT_LABEL_SIZE = "11354"
 # Label sizes offered on the main screen and to network clients until the user picks favourites.
@@ -296,7 +309,7 @@ def _qr_tile(value: str, size: int) -> Image.Image:
     # Whole-pixel modules keep the code sharp enough to scan.
     module = max(1, size // code.width)
     code = code.resize((code.width * module, code.height * module), Image.Resampling.NEAREST)
-    tile = Image.new("1", (size, size), 1)
+    tile = Image.new("1", (size, size), 255)
     tile.paste(code, ((size - code.width) // 2, (size - code.height) // 2))
     return tile
 
@@ -448,7 +461,7 @@ def _layout_text(paragraphs: list[tuple[str, float]], width: int, height: int, s
 
 def _text_tile(lines: list[Line], width: int, height: int, align: str, y: int | None = None) -> Image.Image:
     """Draw the lines in a box, vertically centred unless a top offset ``y`` is given."""
-    tile = Image.new("1", (width, height), 1)
+    tile = Image.new("1", (width, height), 255)
     draw = ImageDraw.Draw(tile)
     if y is None:
         y = (height - sum(line.height for line in lines)) // 2
@@ -489,11 +502,12 @@ def render_label(
     code, placed at ``image_position`` (left, right, top or bottom) relative to the text.
     """
     try:
-        width, height = LABEL_SIZES[label_size].pixels
+        label = LABEL_SIZES[label_size]
     except KeyError as exc:
         raise ValueError(f"Unknown label size: {label_size}") from exc
+    width, height = _printable_size(label)
 
-    image = Image.new("1", (width, height), 1)
+    image = Image.new("1", (width, height), 255)
     paragraphs = [(str(line).strip(), 1.0) for line in lines if line is not None and str(line).strip()]
     if date_text:
         paragraphs.append((str(date_text), DATE_SCALE if paragraphs else 1.0))
@@ -548,7 +562,19 @@ def render_label(
         image.paste(_text_tile(text, box_width, box_height, align, text_y), (left, top))
     if icon or qr_text:
         image.paste(tile, (x, y))
-    return image
+    return on_label(image, label)
+
+
+def _printable_size(size: LabelSize) -> tuple[int, int]:
+    left, top, right, bottom = size.printable_box
+    return right - left, bottom - top
+
+
+def on_label(image: Image.Image, size: LabelSize) -> Image.Image:
+    """Put a design made for the printable part on the whole label, blank where the printer can't reach."""
+    label = Image.new(image.mode, size.pixels, 255)  # white
+    label.paste(image, size.printable_box[:2])
+    return label
 
 
 def shift_image(image: Image.Image, x_mm: float = 0, y_mm: float = 0) -> Image.Image:
@@ -616,10 +642,10 @@ def render_tagged(
     label_size: str = DEFAULT_LABEL_SIZE,
 ) -> Image.Image:
     """The tagged layout, black on white, or white on black when inverted."""
-    size = LABEL_SIZES.get(label_size)
-    if size is None:
+    label = LABEL_SIZES.get(label_size)
+    if label is None:
         raise ValueError(f"Unknown label size: {label_size}")
-    width, height = size.pixels
+    width, height = _printable_size(label)
     scale = min(width / _TAGGED_BASE[0], height / _TAGGED_BASE[1])
 
     def px(value: float) -> int:
@@ -703,7 +729,7 @@ def render_tagged(
         room = (qr_left - gap if qr_text and sub_top + sub_h > qr_top - px(12) else width - margin_x) - margin_x
         text = subtitle if sub_font.getlength(subtitle) <= room else _ellipsize(subtitle, sub_font, room)
         draw.text((margin_x, sub_top), text, font=sub_font, fill=ink, anchor="la")
-    return image
+    return on_label(image, label)
 
 
 def _number(value, default: float) -> float:
