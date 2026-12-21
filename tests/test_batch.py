@@ -74,3 +74,18 @@ def test_a_bad_row_stops_the_batch_before_anything_prints(app_module, monkeypatc
     response = app_module.app.test_client().post("/api/batch/print", json=body)
     assert response.status_code == 400 and response.json["errors"] == ["Row 2: Unknown icon: nope"]
     assert app_module.printed == []
+
+
+def test_placeholders_fill_inside_styled_text_and_keep_their_style():
+    label = {"text": "{Name}\n{Country}", "rich": [
+        [{"text": "Voor ", "size": "s"}, {"text": "{Name}", "size": "xl", "bold": True}],
+        [{"text": "{Country}", "font": "dejavu-serif"}],
+    ]}
+    filled = batch.label_for_row(label, {"Name": "Ada", "Country": ""})
+    assert filled["rich"] == [[{"text": "Voor ", "size": "s"}, {"text": "Ada", "size": "xl", "bold": True}]]
+    assert filled["text"] == "Ada"
+
+
+def test_without_placeholders_styled_text_gives_way_to_the_row():
+    label = batch.label_for_row({"text": "Kop", "rich": [[{"text": "Kop", "size": "xl"}]]}, {"Name": "Ada"})
+    assert label == {"text": "Ada"}

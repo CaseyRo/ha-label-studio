@@ -181,3 +181,61 @@ def test_tagged_layout_fits_other_label_sizes():
     for label_id in ("99010", "11354", "30252"):
         image = _tagged(label_size=label_id)
         assert image.size == label_renderer.LABEL_SIZES[label_id].pixels
+
+
+# Rich text: size, font and weight per word (COS-826).
+
+KEUKEN = [
+    [{"text": "Keuken", "size": "s", "bold": False}],
+    [{"text": "Bestek, plankjes, ", "size": "l"}, {"text": "kruiden", "size": "l", "font": "dejavu-serif", "bold": False},
+     {"text": ", weegschaal, messen, utensils", "size": "l"}],
+]
+
+
+def test_rich_text_in_one_style_renders_as_the_plain_text():
+    text = "Keuken\nBestek, plankjes, kruiden"
+    rich = [[{"text": "Keuken"}], [{"text": "Bestek, "}, {"text": "plankjes, kruiden", "size": "m"}]]
+    plain = label_renderer.render_request({"text": text})
+    assert label_renderer.render_request({"text": text, "rich": rich}).tobytes() == plain.tobytes()
+
+
+def test_unusable_rich_text_falls_back_to_the_plain_text():
+    plain = label_renderer.render_request({"text": "Melk"}).tobytes()
+    for rich in ("Melk", [[]], [["x"]], [[{"text": 3}]], {"a": 1}, [[{"text": "", "font": ["x"]}]]):
+        assert label_renderer.render_request({"text": "Melk", "rich": rich}).tobytes() == plain
+    # Odd values in a run fall back to the label's settings.
+    assert label_renderer.render_request({"rich": [[{"text": "Melk", "font": ["x"], "size": {"a": 1}, "bold": "yes"}]]}).tobytes() == plain
+
+
+def test_mixed_sizes_keep_their_proportion_and_stay_inside_the_label():
+    paragraphs = [(line, 1.0) for line in label_renderer.parse_rich(KEUKEN)]
+    lines = label_renderer._layout_text(paragraphs, 600, 300, label_renderer.TextStyle())
+    heading, body = lines[0], lines[1]
+    assert heading.font.size < body.font.size
+    assert body.font.size / heading.font.size == pytest.approx(1.4 / 0.6, rel=0.1)
+    assert any(line.more for line in lines)  # "kruiden" sits in a line with another font
+    assert all(line.width <= 600 for line in lines) and sum(line.height for line in lines) <= 300
+    for label_size in ("11354", "99010", "30332"):
+        assert _ink_outside_margin(label_renderer.render_request({"rich": KEUKEN, "label_size": label_size})) == 0
+
+
+def test_a_set_text_size_is_the_base_for_the_steps():
+    rich = label_renderer.parse_rich([[{"text": "a", "size": "s"}, {"text": " b", "size": "xl"}]])
+    size = round(20 / 72 * label_renderer.DPI)
+    lines = label_renderer._layout_text([(rich[0], 1.0)], 2000, 1000, label_renderer.TextStyle(), size)
+    assert [font.size for _, font in lines[0].segments] == [round(size * 0.6), round(size * 2.0)]
+
+
+def test_long_words_in_mixed_text_are_hyphenated_within_the_width():
+    rich = label_renderer.parse_rich([[{"text": "Doos", "size": "s"}, {"text": " kerstversieringsdozen", "size": "xl"}]])
+    style = label_renderer.TextStyle(language="nl_NL")
+    lines = label_renderer._layout_text([(rich[0], 1.0)], 300, 400, style)
+    assert any(text.endswith("-") for line in lines for text, _ in line.segments)
+    assert all(line.width <= 300 for line in lines)
+
+
+def test_overflowing_mixed_text_is_cut_with_an_ellipsis():
+    rich = label_renderer.parse_rich([[{"text": "kop ", "size": "s"}, {"text": "word " * 3000, "size": "xl"}]])
+    lines = label_renderer._layout_text([(rich[0], 1.0)], 200, 100, label_renderer.TextStyle())
+    assert lines[-1].segments[-1][0].endswith("…")
+    assert sum(line.height for line in lines) <= 100

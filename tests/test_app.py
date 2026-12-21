@@ -171,3 +171,16 @@ def test_network_printer_is_off_by_default_and_never_shared_through_cups(app_mod
             break
         time.sleep(0.01)
     assert started and started[0][1] == ["11354"]
+
+
+def test_a_plain_text_override_replaces_a_templates_styled_text(app_module):
+    client = app_module.app.test_client()
+    rich = [[{"text": "Keuken", "size": "s"}], [{"text": "Bestek", "size": "xl"}]]
+    client.post("/api/templates", json={"name": "Box", "text": "Keuken\nBestek", "rich": rich})
+    client.post("/api/templates/Box/print", json={})
+    styled = app_module.printed[-1][0]
+    client.post("/api/templates/Box/print", json={"text": "Keuken\nBestek"})
+    plain = app_module.printed[-1][0]
+    client.post("/api/print", json={"text": "Keuken\nBestek"})
+    assert styled.tobytes() != plain.tobytes()
+    assert plain.tobytes() == app_module.printed[-1][0].tobytes()

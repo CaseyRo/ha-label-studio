@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- Words on one label can each have their own size (S, M, L, XL), weight and font: select words, or tap one, and pick from the bar above the text. Automatic size keeps the proportions. Saved templates keep the styling, and list printing fills `{Column}` inside styled words. Plain text, buttons and automations print as before.
+
 ## 1.3.0
 
 - New look, after Dutch station signage: the label sits on a white sign panel with a yellow edge, every icon in its own square tile, NS blue for the band and selection, yellow only on Print. Hanken Grotesk is bundled with the app (no fonts from the internet).
