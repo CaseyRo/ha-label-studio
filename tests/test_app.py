@@ -134,9 +134,24 @@ def test_print_corrections_move_the_printed_label_only(app_module):
     printed = app_module.printed[-1][0]
     preview = app_module.render_request(body)
     shift = label_renderer.mm(2)
-    # The printed QR code sits 2 mm higher than in the preview.
+    # The printed QR code sits 2 mm higher than in the preview, which also shows the lead.
     inverted = lambda image: ImageOps.invert(image.convert("L"))
-    assert inverted(printed).getbbox()[1] == inverted(preview).getbbox()[1] - shift
+    lead = label_renderer.LABEL_SIZES["11354"].printable_box[1]
+    assert inverted(printed).getbbox()[1] == inverted(preview).getbbox()[1] - shift - lead
+
+
+def test_only_the_printable_part_is_designed_and_printed(app_module):
+    # The LabelWriter starts a 99015 label 5.6 mm in and stops 1.5 mm short (DYMO's ImageableArea).
+    size = label_renderer.LABEL_SIZES["99015"]
+    body = {"text": "Deco", "label_size": "99015"}
+    preview = app_module.render_request(body)
+    left, top, right, bottom = size.printable_box
+    assert (left, top, right, bottom) == (label_renderer.mm(5.6), 0, size.pixels[0] - label_renderer.mm(1.5), size.pixels[1])
+    no_ink = lambda box: preview.crop(box).histogram()[0] == 0
+    assert no_ink((0, 0, left, preview.height)) and no_ink((right, 0, preview.width, preview.height))
+    app_module.app.test_client().post("/api/print", json=body)
+    printed, copies, rotate = app_module.printed[-1]
+    assert rotate and printed.tobytes() == preview.crop(size.printable_box).tobytes()
 
 
 def test_network_printer_is_off_by_default_and_never_shared_through_cups(app_module, tmp_path, monkeypatch):
