@@ -6,6 +6,7 @@
 - On a phone the label stays in view while you edit, with the copies stepper and Print at the bottom; the settings sit in tabs (Text, Image, Date, Layout); dialogs open as sheets from the bottom. On a wide screen the label is on the left and the controls on the right. Dark mode follows the system.
 - An empty label asks for a word; Print answers on the button (Printing…, Printed).
 - Home Assistant hints (templates, MQTT buttons) only show inside Home Assistant; `/api/status` reports `home_assistant`.
+- Labels print where they are designed. The LabelWriter starts every label after a blank strip (5.6 mm on 99015, 5.8 mm on 99010); labels are now laid out within the area DYMO's driver can print, the preview shows the blank strips, and only the printable part is sent. Before, everything came out that strip's length too low and ran onto the next label.
 
 ## 1.2.0
 
