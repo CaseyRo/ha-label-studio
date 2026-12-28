@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0
+
+- Print a PDF: choose a file with one label, such as a postage stamp, check the preview and print. It prints at its real size without the page around it or the crop marks; a label that does not fit the roll is refused.
+
 ## 1.4.0
 
 - Words on one label can each have their own size (S, M, L, XL), weight and font: select words, or tap one, and pick from the bar above the text. Automatic size keeps the proportions. Saved templates keep the styling, and list printing fills `{Column}` inside styled words. Plain text, buttons and automations print as before.

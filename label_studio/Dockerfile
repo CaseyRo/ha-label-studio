@@ -7,7 +7,7 @@ ENV PYTHONUNBUFFERED=1
 WORKDIR /app
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 python3-pip ca-certificates curl tzdata dbus avahi-daemon fonts-dejavu fonts-roboto-unhinted fonts-noto-color-emoji cups printer-driver-dymo \
+    && apt-get install -y --no-install-recommends python3 python3-pip ca-certificates curl tzdata dbus avahi-daemon fonts-dejavu fonts-roboto-unhinted fonts-noto-color-emoji cups printer-driver-dymo poppler-utils \
     && rm -rf /var/lib/apt/lists/*
 
 # Debian only packages MDI 1.x; fetch the release Home Assistant's icon names come from.
@@ -19,7 +19,7 @@ RUN mkdir -p /usr/share/mdi \
 
 COPY requirements.txt .
 RUN pip3 install --no-cache-dir --break-system-packages -r requirements.txt
-COPY label_renderer.py printer.py app.py batch.py ha.py mqtt_bridge.py print_server.py render_png.py ./
+COPY label_renderer.py printer.py app.py batch.py pdf_label.py ha.py mqtt_bridge.py print_server.py render_png.py ./
 # Mode 0700 makes CUPS run the backend as root, which it needs for the USB device.
 COPY cups-backend-dymo /usr/lib/cups/backend/dymo
 RUN chmod 0700 /usr/lib/cups/backend/dymo

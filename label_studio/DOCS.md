@@ -63,6 +63,12 @@ Put `{Column}` in the text, the QR code or the icon to place a value there, for 
 
 The dialog previews every label before printing. If a row cannot be drawn, it is marked and nothing prints; one **Print** sends all labels in row order, each with the number of copies set on the label screen.
 
+## Printing a PDF
+
+**Print a PDF** prints a ready-made label, such as a postage stamp bought online. Choose the file, check the preview and click **Print**. It goes on the label size chosen on the label screen.
+
+The first page prints at its real size, because a postage code that is scaled may not be accepted. The white page around the label and hairline crop marks are left out. A label that is too large for the roll is refused; choose a larger roll, or have the shop make the PDF in a smaller format. The file should hold one label: several on one page are treated as one.
+
 ## Templates and Home Assistant buttons
 
 Click **Save as template** to keep a label for later. Templates appear on the label screen, and, when MQTT is set up, each template becomes a button in Home Assistant on the **Label Studio** device, for example `button.label_studio_print_opened`. Pressing it prints the template, with dates and templates filled in at that moment. A **Last print** sensor on the same device shows the result of the latest print from Home Assistant.
