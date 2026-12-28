@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from base64 import b64encode
 from io import BytesIO
 from ipaddress import ip_address, ip_network
 import json
@@ -16,6 +17,7 @@ import ha
 import print_server
 from label_renderer import DATE_FORMATS, shift_image, DEFAULT_FAVORITES, DEFAULT_LANGUAGE, DEFAULT_LABEL_SIZE, GAP_MM, MARGIN_MM, HYPHENATION_LANGUAGES, LABEL_SIZES, available_fonts, find_font_file, home_icons, mdi_icons, render_request
 from mqtt_bridge import MqttBridge
+from pdf_label import render_pdf
 from printer import CupsPrinter, PrinterError, make_printer
 
 
@@ -109,9 +111,12 @@ def print_request(payload: dict) -> str:
         if "text" in overrides and "rich" not in overrides:
             payload.pop("rich", None)
     image = render_request(ha.resolve_templates(payload))
+    _print_image(image, payload.get("label_size") or DEFAULT_LABEL_SIZE, int(payload.get("copies") or 1))
+    return f"Printed {name}" if name else "Label sent to printer"
+
+
+def _print_image(image, label_size: str, copies: int = 1) -> None:
     settings = _settings()
-    copies = int(payload.get("copies") or 1)
-    label_size = payload.get("label_size") or DEFAULT_LABEL_SIZE
     rotate = LABEL_SIZES[label_size].feeds_along_width
     # Correct for where this printer puts this label type; the preview stays as designed.
     offset = settings["label_offsets"].get(label_size) or {}
@@ -125,7 +130,6 @@ def print_request(payload: dict) -> str:
             if settings.get("backend", "direct") != "direct" or not settings.get("fallback_cups", False):
                 raise
             CupsPrinter(settings.get("cups_printer", "DYMO")).print_image(image, copies, rotate)
-    return f"Printed {name}" if name else "Label sent to printer"
 
 
 @app.before_request
@@ -279,6 +283,35 @@ def batch_print():
         except (PrinterError, ValueError, TypeError) as exc:
             return jsonify(ok=False, message=f"Stopped at row {number} of {len(labels)}: {exc}", printed=number - 1), 500
     return jsonify(ok=True, message=f"Printed {len(labels)} labels", printed=len(labels))
+
+
+def _pdf_label():
+    """The label size, image and description for the PDF in the request body."""
+    label_size = request.args.get("label_size") or DEFAULT_LABEL_SIZE
+    return label_size, *render_pdf(request.get_data(), label_size, _settings()["label_offsets"].get(label_size))
+
+
+@app.post("/api/pdf")
+def pdf_preview():
+    try:
+        _, image, message = _pdf_label()
+    except ValueError as exc:
+        return jsonify(ok=False, message=str(exc)), 400
+    buffer = BytesIO()
+    image.save(buffer, format="PNG", dpi=(300, 300))
+    return jsonify(ok=True, message=message, image="data:image/png;base64," + b64encode(buffer.getvalue()).decode())
+
+
+@app.post("/api/pdf/print")
+def pdf_print():
+    try:
+        label_size, image, _ = _pdf_label()
+        _print_image(image, label_size)
+    except ValueError as exc:
+        return jsonify(ok=False, message=str(exc)), 400
+    except PrinterError as exc:
+        return jsonify(ok=False, message=str(exc)), 500
+    return jsonify(ok=True, message="Label sent to printer")
 
 
 def _print_response(payload: dict):

@@ -310,6 +310,8 @@ dialog .hint{font-size:16px;color:var(--ink-2);margin:10px 2px 0}
 .batch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
 .batch-item{margin:0;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:15px;color:var(--ink-2)}
 .batch-item img{display:block;width:100%;height:auto;background:#fff;border-radius:4px;box-shadow:0 0 0 1px var(--label-edge);margin-bottom:6px}
+#pdf-preview{display:block;width:100%;height:auto;margin-top:14px;background:#fff;border-radius:4px;box-shadow:0 0 0 1px var(--label-edge)}
+#pdf-preview[hidden]{display:none}
 .batch-item.error{border-color:var(--danger);color:var(--danger)}
 
 /* Toast */
@@ -349,6 +351,7 @@ dialog .hint{font-size:16px;color:var(--ink-2);margin:10px 2px 0}
   <svg class="brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5H20A2 2 0 0 1 22 7V13H16V19H4A2 2 0 0 1 2 17V7A2 2 0 0 1 4 5ZM4.5 16.5H11.5V11.6L8 8.6L4.5 11.6ZM13 8V9.8H19.5V8ZM16.9 13.9H22L16.9 19Z"/></svg>
   <div class="title">Label Studio</div>
   <button class="band-button" type="button" onclick="openBatch()" aria-label="Print a list"><span class="mdi">&#xF0279;</span><span class="text">Print a list</span></button>
+  <button class="band-button" type="button" onclick="openPdf()" aria-label="Print a PDF"><span class="mdi">&#xF0226;</span><span class="text">Print a PDF</span></button>
   <button class="band-button" type="button" title="Printer settings" aria-label="Printer settings" onclick="openSettings()"><span class="mdi">&#xF0493;</span></button>
 </header>
 
@@ -525,6 +528,20 @@ dialog .hint{font-size:16px;color:var(--ink-2);margin:10px 2px 0}
     <div class="dialog-actions">
       <button class="button" type="button" onclick="$('batch-dialog').close()">Cancel</button>
       <button class="button print" type="button" id="batch-print" onclick="printBatch()" disabled><span class="mdi">&#xF042A;</span><span>Print</span></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pdf-dialog">
+  <form method="dialog">
+    <h2>Print a PDF</h2>
+    <p class="hint">For a file that holds one label, such as a postage stamp. It prints at its real size, without the white page around it, on <strong id="pdf-roll"></strong>. Change the roll on the label screen.</p>
+    <label class="field"><span class="label">PDF file</span><input id="pdf-file" type="file" accept=".pdf,application/pdf" onchange="loadPdf()"></label>
+    <img id="pdf-preview" alt="Label preview" hidden>
+    <p class="hint" id="pdf-info" role="status"></p>
+    <div class="dialog-actions">
+      <button class="button" type="button" onclick="$('pdf-dialog').close()">Cancel</button>
+      <button class="button print" type="button" id="pdf-print" onclick="printPdf()" disabled><span class="mdi">&#xF042A;</span><span>Print</span></button>
     </div>
   </form>
 </dialog>
@@ -1120,6 +1137,49 @@ async function printBatch() {
     toast('Print failed: ' + e.message, true);
   } finally {
     setBatchButton($('batch-grid').children.length, true);
+  }
+}
+
+// PDFs: one ready-made label, such as a postage stamp
+
+let pdfSeq = 0;
+const postPdf = path => fetch(`${apiBase}${path}?label_size=${encodeURIComponent($('label_size').value)}`,
+  {method: 'POST', headers: {'Content-Type': 'application/pdf'}, body: $('pdf-file').files[0]});
+function openPdf() {
+  $('pdf-file').value = '';
+  $('pdf-roll').textContent = LABEL_NAMES[$('label_size').value];
+  loadPdf();
+  $('pdf-dialog').showModal();
+}
+async function loadPdf() {
+  const seq = ++pdfSeq;
+  $('pdf-preview').hidden = true;
+  $('pdf-info').textContent = '';
+  $('pdf-print').disabled = true;
+  if (!$('pdf-file').files[0]) return;
+  const r = await postPdf('api/pdf').catch(() => null);
+  const result = await r?.json().catch(() => null);
+  if (seq !== pdfSeq) return;
+  $('pdf-info').textContent = result?.message || 'Could not read the PDF';
+  if (!r?.ok) return;
+  $('pdf-preview').src = result.image;
+  $('pdf-preview').hidden = false;
+  $('pdf-print').disabled = false;
+}
+async function printPdf() {
+  const btn = $('pdf-print');
+  btn.disabled = true; btn.lastElementChild.textContent = 'Printing…';
+  try {
+    const r = await postPdf('api/pdf/print');
+    const result = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(result.message || 'no answer from the printer');
+    $('pdf-dialog').close();
+    toast(result.message);
+  } catch (e) {
+    // In the dialog, which stays open: a toast would sit behind it.
+    $('pdf-info').textContent = 'Print failed: ' + e.message;
+  } finally {
+    btn.disabled = false; btn.lastElementChild.textContent = 'Print';
   }
 }
 

@@ -8,7 +8,7 @@
 name: label-studio  # keeps the compose project name now that the folder is cc1
 services:
   label-studio:
-    image: ha-label-studio:1.4.0
+    image: ha-label-studio:1.5.0
     build: https://github.com/CaseyRo/ha-label-studio.git#casey/ios-redesign:label_studio
     container_name: label-studio
     restart: unless-stopped
